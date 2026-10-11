@@ -1,0 +1,140 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+      
+      <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5">
+        <h2 class="fw-bold mb-2 text-center">Edit Listing</h2>
+        <p class="text-secondary text-center mb-4">Update pricing, description, or features for "<%= listing.title %>"</p>
+
+        <form method="POST" action="/listings/<%= listing._id %>?_method=PUT" novalidate class="needs-validation">
+          
+          <!-- Title -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Title</label>
+            <input 
+              name="listing[title]" 
+              value="<%= listing.title %>" 
+              type="text" 
+              class="form-control rounded-3 py-2" 
+              required
+            />
+            <div class="invalid-feedback">Please provide a title.</div>
+          </div>
+
+          <!-- Category & Price -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Category</label>
+              <select name="listing[category]" class="form-select rounded-3 py-2" required>
+                <% const categories = ["Trending", "Beachfront", "Rooms", "Iconic Cities", "Mountains", "Castles", "Amazing Pools", "Camping", "Farms", "Arctic", "Villas", "Cabins"]; %>
+                <% for(let cat of categories) { %>
+                  <option value="<%= cat %>" <%= listing.category === cat ? 'selected' : '' %>><%= cat %></option>
+                <% } %>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Price per night (₹)</label>
+              <input 
+                name="listing[price]" 
+                value="<%= listing.price %>" 
+                type="number" 
+                min="0" 
+                class="form-control rounded-3 py-2" 
+                required 
+              />
+              <div class="invalid-feedback">Please enter a valid price.</div>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Description</label>
+            <textarea 
+              name="listing[description]" 
+              rows="4" 
+              class="form-control rounded-3" 
+              required
+            ><%= listing.description %></textarea>
+            <div class="invalid-feedback">Please provide a description.</div>
+          </div>
+
+          <!-- Location & Country -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Location</label>
+              <input 
+                name="listing[location]" 
+                value="<%= listing.location %>" 
+                type="text" 
+                class="form-control rounded-3 py-2" 
+                required 
+              />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Country</label>
+              <input 
+                name="listing[country]" 
+                value="<%= listing.country %>" 
+                type="text" 
+                class="form-control rounded-3 py-2" 
+                required 
+              />
+            </div>
+          </div>
+
+          <!-- Space capacity -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Max Guests</label>
+              <input name="listing[maxGuests]" type="number" min="1" max="30" value="<%= listing.maxGuests || 4 %>" class="form-control rounded-3 py-2">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Bedrooms</label>
+              <input name="listing[bedrooms]" type="number" min="1" max="20" value="<%= listing.bedrooms || 2 %>" class="form-control rounded-3 py-2">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Bathrooms</label>
+              <input name="listing[bathrooms]" type="number" min="1" max="20" value="<%= listing.bathrooms || 1 %>" class="form-control rounded-3 py-2">
+            </div>
+          </div>
+
+          <!-- Amenities -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Amenities (separated by commas)</label>
+            <input 
+              name="listing[amenities]" 
+              type="text" 
+              class="form-control rounded-3 py-2" 
+              value="<%= listing.amenities ? listing.amenities.join(', ') : '' %>"
+            />
+          </div>
+
+          <!-- Image Preview & Update -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Current Image URL</label>
+            <div class="mb-2">
+              <img src="<%= listing.image && listing.image.url ? listing.image.url : '' %>" alt="preview" style="height: 120px; border-radius: 12px; object-fit: cover;">
+            </div>
+            <input 
+              name="listing[image][url]" 
+              value="<%= listing.image && listing.image.url ? listing.image.url : '' %>" 
+              type="url" 
+              class="form-control rounded-3 py-2" 
+            />
+          </div>
+
+          <!-- Submit -->
+          <div class="d-grid mt-4">
+            <button class="btn btn-dark py-3 rounded-pill fw-bold fs-6">
+              Save Changes
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>

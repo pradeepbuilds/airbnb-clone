@@ -1,0 +1,147 @@
+<nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top py-2">
+  <div class="container-fluid px-lg-5">
+    
+    <!-- Brand / Logo -->
+    <a class="navbar-brand d-flex align-items-center gap-2" href="/listings">
+      <i class="fa-solid fa-compass brand-icon"></i>
+      <span class="brand-text">wanderlust</span>
+    </a>
+
+    <!-- Center Search Bar (Airbnb pill style) -->
+    <div class="navbar-search-pill d-none d-md-flex align-items-center">
+      <form action="/listings" method="GET" class="d-flex align-items-center w-100 m-0">
+        <input 
+          type="text" 
+          name="search" 
+          placeholder="Anywhere  •  Any week  •  Add guests" 
+          class="search-input"
+          value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+        >
+        <button type="submit" class="search-btn" aria-label="Search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+      </form>
+    </div>
+
+    <!-- Mobile Nav Toggler -->
+    <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Nav Items & User Actions -->
+    <div class="collapse navbar-collapse justify-content-end" id="navbarContent">
+      <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2 gap-lg-3 mt-3 mt-lg-0 navbar-nav-stack">
+        
+        <!-- Host Switch / New Listing -->
+        <% if (currUser && (currUser.role === 'host' || currUser.role === 'admin')) { %>
+          <a class="nav-action-link" href="/listings/new">
+            <i class="fa-solid fa-plus me-1 text-danger"></i> Airbnb your home
+          </a>
+        <% } else if (currUser) { %>
+          <a class="nav-action-link" href="/profile">
+            Become a Host
+          </a>
+        <% } else { %>
+          <a class="nav-action-link" href="/login">
+            Airbnb your home
+          </a>
+        <% } %>
+
+        <!-- Mobile Flex Bar for Currency & Notifications on Small Screens -->
+        <div class="d-flex align-items-center justify-content-between justify-content-lg-start gap-2">
+          
+          <!-- Currency Selector Indicator -->
+          <div class="currency-badge dropdown">
+            <button class="btn btn-sm btn-light rounded-pill px-3 py-1 dropdown-toggle text-muted small" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="fa-solid fa-globe me-1"></i>
+              <span id="currCurrency"><%= currUser && currUser.preferredCurrency ? currUser.preferredCurrency : 'INR' %></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+              <li><a class="dropdown-item currency-item" href="#" data-currency="INR">₹ INR (Indian Rupee)</a></li>
+              <li><a class="dropdown-item currency-item" href="#" data-currency="USD">$ USD (US Dollar)</a></li>
+              <li><a class="dropdown-item currency-item" href="#" data-currency="EUR">€ EUR (Euro)</a></li>
+              <li><a class="dropdown-item currency-item" href="#" data-currency="GBP">£ GBP (British Pound)</a></li>
+            </ul>
+          </div>
+
+          <!-- In-App Notifications Icon -->
+          <% if (currUser) { %>
+            <a href="/notifications" class="btn btn-sm btn-light rounded-circle position-relative notification-btn" title="Notifications">
+              <i class="fa-regular fa-bell"></i>
+              <% if (typeof unreadCount !== 'undefined' && unreadCount > 0) { %>
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 10px;">
+                  <%= unreadCount %>
+                </span>
+              <% } %>
+            </a>
+          <% } %>
+
+        </div>
+
+        <!-- User Profile Pill Dropdown -->
+        <div class="dropdown">
+          <button class="user-pill-btn dropdown-toggle w-100 justify-content-between justify-content-lg-center" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="d-flex align-items-center">
+              <i class="fa-solid fa-bars me-2"></i>
+              <% if (currUser) { %>
+                <span class="small fw-semibold d-lg-none me-2"><%= currUser.username %></span>
+              <% } else { %>
+                <span class="small fw-semibold d-lg-none me-2">Account</span>
+              <% } %>
+            </span>
+            <% if (currUser && currUser.avatar) { %>
+              <img src="<%= currUser.avatar %>" alt="avatar" class="user-avatar-sm">
+            <% } else { %>
+              <i class="fa-solid fa-circle-user fs-5 text-secondary"></i>
+            <% } %>
+          </button>
+
+          <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 py-2 user-dropdown-menu">
+            <% if (!currUser) { %>
+              <li><a class="dropdown-item fw-semibold" href="/signup">Sign up</a></li>
+              <li><a class="dropdown-item" href="/login">Log in</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="/listings">Explore All Homes</a></li>
+            <% } else { %>
+              <li class="px-3 py-2 border-bottom mb-1">
+                <div class="fw-bold text-dark"><%= currUser.username %></div>
+                <div class="small text-muted text-capitalize"><%= currUser.role %> Account</div>
+              </li>
+              <li><a class="dropdown-item" href="/bookings"><i class="fa-solid fa-suitcase me-2 text-secondary"></i> My Trips</a></li>
+              <li><a class="dropdown-item" href="/wishlist"><i class="fa-regular fa-heart me-2 text-danger"></i> Wishlist</a></li>
+              <li><a class="dropdown-item" href="/messages"><i class="fa-regular fa-message me-2 text-primary"></i> Messages</a></li>
+              <li><a class="dropdown-item" href="/dashboard"><i class="fa-solid fa-chart-line me-2 text-success"></i> Dashboard</a></li>
+              
+              <% if (currUser.role === 'admin') { %>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger fw-semibold" href="/admin"><i class="fa-solid fa-shield-halved me-2"></i> Admin Control</a></li>
+              <% } %>
+              
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="/profile"><i class="fa-solid fa-gear me-2 text-secondary"></i> Account Settings</a></li>
+              <li><a class="dropdown-item text-danger" href="/logout"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Log out</a></li>
+            <% } %>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</nav>
+
+<!-- Mobile Search Bar (< md screens) -->
+<div class="container-fluid px-3 d-md-none mt-2 mb-2">
+  <form action="/listings" method="GET" class="d-flex align-items-center mobile-search-bar position-relative">
+    <input 
+      type="text" 
+      name="search" 
+      placeholder="Where to? Search destinations..." 
+      class="form-control rounded-pill border py-2 ps-3 pe-5"
+      value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+    >
+    <button type="submit" class="btn btn-danger position-absolute end-0 me-2 rounded-circle" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: #FF385C; border: none; color: white;" aria-label="Search">
+      <i class="fa-solid fa-magnifying-glass" style="font-size: 12px;"></i>
+    </button>
+  </form>
+</div>

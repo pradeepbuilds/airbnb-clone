@@ -1,0 +1,108 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="container my-5">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h2 class="fw-bold mb-1">My Trips</h2>
+      <p class="text-secondary">Manage your upcoming journeys and past reservations</p>
+    </div>
+    <a href="/listings" class="btn btn-outline-dark rounded-pill px-4">
+      Explore more stays
+    </a>
+  </div>
+
+  <% if (!bookings || bookings.length === 0) { %>
+    <div class="card border rounded-4 p-5 text-center bg-light">
+      <i class="fa-solid fa-suitcase-rolling fs-1 text-muted mb-3"></i>
+      <h4 class="fw-bold">No trips booked... yet!</h4>
+      <p class="text-secondary">Time to dust off your bags and start planning your next getaway.</p>
+      <div class="mt-2">
+        <a href="/listings" class="btn btn-danger rounded-pill px-4" style="background: linear-gradient(to right, #E61E4D 0%, #E31C5F 50%, #D70466 100%);">
+          Start searching
+        </a>
+      </div>
+    </div>
+  <% } else { %>
+    <div class="row row-cols-1 g-4">
+      <% for(let booking of bookings) { %>
+        <div class="col">
+          <div class="card border rounded-4 overflow-hidden shadow-sm p-3 p-md-4 bg-white">
+            <div class="row g-4 align-items-center">
+              
+              <!-- Listing Thumbnail -->
+              <div class="col-md-3">
+                <img 
+                  src="<%= booking.listing && booking.listing.image && booking.listing.image.url ? booking.listing.image.url : 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=60' %>" 
+                  alt="<%= booking.listing ? booking.listing.title : 'Listing' %>" 
+                  class="img-fluid rounded-3 object-fit-cover w-100" 
+                  style="height: 160px;"
+                >
+              </div>
+
+              <!-- Booking Information -->
+              <div class="col-md-6">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <% if (booking.status === 'confirmed') { %>
+                    <span class="badge bg-success rounded-pill px-3 py-1">Confirmed</span>
+                  <% } else if (booking.status === 'cancelled') { %>
+                    <span class="badge bg-danger rounded-pill px-3 py-1">Cancelled & Refunded</span>
+                  <% } else { %>
+                    <span class="badge bg-secondary rounded-pill px-3 py-1"><%= booking.status %></span>
+                  <% } %>
+                  <span class="small text-muted">Reservation #<%= booking._id.toString().substring(18) %></span>
+                </div>
+
+                <h5 class="fw-bold mb-1">
+                  <%= booking.listing ? booking.listing.title : 'Accommodation' %>
+                </h5>
+                <div class="text-secondary small mb-2">
+                  <i class="fa-solid fa-location-dot me-1 text-danger"></i>
+                  <%= booking.listing ? booking.listing.location : '' %>, <%= booking.listing ? booking.listing.country : '' %>
+                </div>
+
+                <div class="d-flex flex-wrap gap-3 gap-sm-4 small text-secondary mt-3">
+                  <div>
+                    <span class="fw-bold text-dark d-block">Dates</span>
+                    <%= new Date(booking.checkIn).toLocaleDateString("en-US", { month: "short", day: "numeric" }) %> – 
+                    <%= new Date(booking.checkOut).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) %>
+                  </div>
+                  <div>
+                    <span class="fw-bold text-dark d-block">Duration</span>
+                    <%= booking.totalNights %> <%= booking.totalNights === 1 ? 'night' : 'nights' %> (<%= booking.guestCount %> guests)
+                  </div>
+                  <div>
+                    <span class="fw-bold text-dark d-block">Total Paid</span>
+                    <span class="text-dark fw-bold">₹ <%= Number(booking.totalPrice).toLocaleString("en-IN") %></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action buttons -->
+              <div class="col-md-3 text-md-end d-flex flex-column gap-2">
+                <a href="/payments/invoices/<%= booking._id %>" class="btn btn-outline-dark btn-sm rounded-pill">
+                  <i class="fa-solid fa-receipt me-1"></i> View Invoice
+                </a>
+
+                <% if (booking.listing) { %>
+                  <a href="/listings/<%= booking.listing._id %>" class="btn btn-light border btn-sm rounded-pill">
+                    View Property
+                  </a>
+                <% } %>
+
+                <% if (booking.status === 'confirmed') { %>
+                  <form action="/bookings/<%= booking._id %>/cancel" method="POST" onsubmit="return confirm('Are you sure you want to cancel? Full refund will be initiated.');">
+                    <button class="btn btn-outline-danger btn-sm rounded-pill w-100">
+                      Cancel Trip
+                    </button>
+                  </form>
+                <% } %>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  <% } %>
+
+</div>

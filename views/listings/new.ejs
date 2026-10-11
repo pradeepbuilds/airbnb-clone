@@ -1,0 +1,151 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+      
+      <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5">
+        <h2 class="fw-bold mb-2 text-center">Host Your Space</h2>
+        <p class="text-secondary text-center mb-4">Share your place with guests from around the globe</p>
+
+        <form method="POST" action="/listings" novalidate class="needs-validation">
+          
+          <!-- Title -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Property Title</label>
+            <input 
+              name="listing[title]" 
+              placeholder="e.g. Luxury Seaview Villa with Private Pool" 
+              type="text" 
+              class="form-control rounded-3 py-2" 
+              required 
+            />
+            <div class="invalid-feedback">Please provide an enticing title.</div>
+          </div>
+
+          <!-- Category & Price -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Category</label>
+              <select name="listing[category]" class="form-select rounded-3 py-2" required>
+                <option value="Trending">Trending</option>
+                <option value="Beachfront">Beachfront</option>
+                <option value="Rooms">Rooms</option>
+                <option value="Iconic Cities">Iconic Cities</option>
+                <option value="Mountains">Mountains</option>
+                <option value="Castles">Castles</option>
+                <option value="Amazing Pools">Amazing Pools</option>
+                <option value="Camping">Camping</option>
+                <option value="Farms">Farms</option>
+                <option value="Arctic">Arctic</option>
+                <option value="Villas">Villas</option>
+                <option value="Cabins">Cabins</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Price per night (₹)</label>
+              <input 
+                name="listing[price]" 
+                placeholder="2500" 
+                type="number" 
+                min="0" 
+                class="form-control rounded-3 py-2" 
+                required 
+              />
+              <div class="invalid-feedback">Please set a valid nightly rate.</div>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Description</label>
+            <textarea 
+              name="listing[description]" 
+              rows="4" 
+              class="form-control rounded-3" 
+              placeholder="Describe your space, amenities, nearby attractions, and house rules..." 
+              required
+            ></textarea>
+            <div class="invalid-feedback">Please describe your space.</div>
+          </div>
+
+          <!-- Location & Country -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Location / City</label>
+              <input 
+                name="listing[location]" 
+                placeholder="e.g. North Goa, Paris, Florence" 
+                type="text" 
+                class="form-control rounded-3 py-2" 
+                required 
+              />
+              <div class="invalid-feedback">Location is required for map placement.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Country</label>
+              <input 
+                name="listing[country]" 
+                placeholder="e.g. India, France, Italy" 
+                type="text" 
+                class="form-control rounded-3 py-2" 
+                required 
+              />
+              <div class="invalid-feedback">Country is required.</div>
+            </div>
+          </div>
+
+          <!-- Space capacity: Guests, Bedrooms, Bathrooms -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Max Guests</label>
+              <input name="listing[maxGuests]" type="number" min="1" max="30" value="4" class="form-control rounded-3 py-2">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Bedrooms</label>
+              <input name="listing[bedrooms]" type="number" min="1" max="20" value="2" class="form-control rounded-3 py-2">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Bathrooms</label>
+              <input name="listing[bathrooms]" type="number" min="1" max="20" value="1" class="form-control rounded-3 py-2">
+            </div>
+          </div>
+
+          <!-- Amenities (Comma separated or checked) -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Amenities (separated by commas)</label>
+            <input 
+              name="listing[amenities]" 
+              type="text" 
+              class="form-control rounded-3 py-2" 
+              placeholder="Wifi, Air conditioning, Kitchen, Free parking, Dedicated workspace, Pool" 
+              value="Wifi, Air conditioning, Free parking, Kitchen"
+            />
+          </div>
+
+          <!-- Image Link -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Image URL (High Resolution Photo)</label>
+            <input 
+              name="listing[image][url]" 
+              placeholder="https://images.unsplash.com/..." 
+              type="url" 
+              class="form-control rounded-3 py-2" 
+            />
+            <small class="text-muted">Tip: Paste a photo URL from Unsplash or your host gallery.</small>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="d-grid mt-4">
+            <button class="btn btn-danger py-3 rounded-pill fw-bold fs-6 shadow-sm" style="background: linear-gradient(to right, #E61E4D 0%, #E31C5F 50%, #D70466 100%);">
+              Publish Listing
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>

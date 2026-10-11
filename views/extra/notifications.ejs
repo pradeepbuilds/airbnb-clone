@@ -1,0 +1,49 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h2 class="fw-bold mb-1">Notifications</h2>
+          <p class="text-secondary">Updates on your reservations, reviews, and host inquiries</p>
+        </div>
+      </div>
+
+      <% if (notifications.length === 0) { %>
+        <div class="card border rounded-4 p-5 text-center bg-light">
+          <i class="fa-regular fa-bell-slash fs-1 text-muted mb-3"></i>
+          <h4 class="fw-bold">No notifications yet</h4>
+          <p class="text-secondary">When you receive bookings, reviews, or messages, they will appear here.</p>
+        </div>
+      <% } else { %>
+        <div class="list-group rounded-4 shadow-sm border-0 overflow-hidden">
+          <% for(let n of notifications) { %>
+            <a href="<%= n.link || '/dashboard' %>" class="list-group-item list-group-item-action p-3 d-flex align-items-start gap-3 border-bottom <%= n.read ? 'bg-white' : 'bg-light' %>">
+              <div class="p-2 rounded-circle bg-danger bg-opacity-10 text-danger mt-1">
+                <% if (n.type === 'booking') { %>
+                  <i class="fa-solid fa-suitcase"></i>
+                <% } else if (n.type === 'review') { %>
+                  <i class="fa-solid fa-star"></i>
+                <% } else if (n.type === 'message') { %>
+                  <i class="fa-solid fa-comment-dots"></i>
+                <% } else { %>
+                  <i class="fa-solid fa-bell"></i>
+                <% } %>
+              </div>
+              <div class="flex-grow-1">
+                <div class="d-flex justify-content-between align-items-center">
+                  <h6 class="fw-bold mb-1 text-dark"><%= n.title %></h6>
+                  <span class="small text-muted"><%= new Date(n.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) %></span>
+                </div>
+                <p class="small text-secondary mb-0"><%= n.message %></p>
+              </div>
+            </a>
+          <% } %>
+        </div>
+      <% } %>
+
+    </div>
+  </div>
+</div>

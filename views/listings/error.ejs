@@ -1,0 +1,18 @@
+<% layout("layouts/boilerplate") %>
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 text-center bg-white">
+        <div class="text-danger mb-3">
+          <i class="fa-solid fa-triangle-exclamation fs-1"></i>
+        </div>
+        <h3 class="fw-bold mb-2">Notice</h3>
+        <div class="alert alert-danger rounded-3 py-2 px-3 mb-4">
+          <%= err.status || 500 %> - <%= err.message || 'Something went wrong' %>
+        </div>
+        <a href="/listings" class="btn btn-dark rounded-pill px-4">Back to Safe Ground</a>
+      </div>
+    </div>
+  </div>
+</div>
+

@@ -1,0 +1,152 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="container my-5">
+  
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h2 class="fw-bold mb-1"><%= user.username %>'s Dashboard</h2>
+      <div class="badge bg-danger rounded-pill px-3 py-1 text-uppercase"><%= user.role %> Account</div>
+    </div>
+    <div class="d-flex gap-2">
+      <% if (user.role === 'host' || user.role === 'admin') { %>
+        <a href="/listings/new" class="btn btn-danger rounded-pill px-4 shadow-sm" style="background: linear-gradient(to right, #E61E4D 0%, #E31C5F 50%, #D70466 100%);">
+          <i class="fa-solid fa-plus me-1"></i> Add New Space
+        </a>
+      <% } %>
+      <a href="/profile" class="btn btn-outline-dark rounded-pill px-4">Edit Profile</a>
+    </div>
+  </div>
+
+  <!-- Host Stats Cards (if host or admin) -->
+  <% if (user.role === 'host' || user.role === 'admin') { %>
+    <div class="row g-3 g-md-4 mb-5">
+      <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white border-start border-4 border-success h-100">
+          <div class="text-secondary small text-uppercase fw-bold mb-1">Total Host Payouts</div>
+          <div class="kpi-metric-val text-success">₹ <%= totalHostEarnings.toLocaleString("en-IN") %></div>
+          <div class="small text-muted mt-2"><i class="fa-solid fa-arrow-trend-up text-success me-1"></i> Received via Stripe Checkout</div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white border-start border-4 border-primary h-100">
+          <div class="text-secondary small text-uppercase fw-bold mb-1">Active Spaces Listed</div>
+          <div class="kpi-metric-val text-dark"><%= hostedListings.length %></div>
+          <div class="small text-muted mt-2"><i class="fa-solid fa-house-chimney text-primary me-1"></i> Online & bookable</div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white border-start border-4 border-warning h-100">
+          <div class="text-secondary small text-uppercase fw-bold mb-1">Reservations Received</div>
+          <div class="kpi-metric-val text-dark"><%= receivedBookings.length %></div>
+          <div class="small text-muted mt-2"><i class="fa-solid fa-users text-warning me-1"></i> Total guests hosted</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Host's Spaces -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-5 bg-white">
+      <h4 class="fw-bold mb-3">Your Hosted Properties</h4>
+      
+      <% if (hostedListings.length === 0) { %>
+        <p class="text-secondary mb-0">You have not listed any properties yet. <a href="/listings/new" class="text-danger fw-semibold">Create your first listing</a>.</p>
+      <% } else { %>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Listing</th>
+                <th>Category</th>
+                <th>Price / Night</th>
+                <th>Location</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% for(let listing of hostedListings) { %>
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-3">
+                      <img src="<%= listing.image && listing.image.url ? listing.image.url : '' %>" alt="thumb" class="rounded-3 object-fit-cover" style="width: 50px; height: 44px;">
+                      <a href="/listings/<%= listing._id %>" class="fw-semibold text-dark text-decoration-none"><%= listing.title %></a>
+                    </div>
+                  </td>
+                  <td><span class="badge bg-light text-dark border"><%= listing.category || 'Trending' %></span></td>
+                  <td class="fw-bold">₹ <%= Number(listing.price).toLocaleString("en-IN") %></td>
+                  <td class="text-secondary small"><%= listing.location %>, <%= listing.country %></td>
+                  <td class="text-end">
+                    <a href="/listings/<%= listing._id %>/edit" class="btn btn-sm btn-outline-dark rounded-pill px-3 me-1">Edit</a>
+                    <a href="/listings/<%= listing._id %>" class="btn btn-sm btn-light border rounded-pill px-3">View</a>
+                  </td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Incoming Reservations Received -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-5 bg-white">
+      <h4 class="fw-bold mb-3">Incoming Guest Bookings</h4>
+      
+      <% if (receivedBookings.length === 0) { %>
+        <p class="text-secondary mb-0">No reservations placed on your properties yet.</p>
+      <% } else { %>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Guest</th>
+                <th>Property</th>
+                <th>Dates</th>
+                <th>Guests</th>
+                <th>Payout</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% for(let b of receivedBookings) { %>
+                <tr>
+                  <td class="fw-semibold"><%= b.guest ? b.guest.username : 'Guest' %></td>
+                  <td><%= b.listing ? b.listing.title : 'Listing' %></td>
+                  <td class="small text-secondary">
+                    <%= new Date(b.checkIn).toLocaleDateString() %> – <%= new Date(b.checkOut).toLocaleDateString() %>
+                  </td>
+                  <td><%= b.guestCount %></td>
+                  <td class="fw-bold text-success">₹ <%= Number(b.totalPrice).toLocaleString("en-IN") %></td>
+                  <td><span class="badge bg-success rounded-pill px-2 py-1 text-capitalize"><%= b.status %></span></td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  <% } %>
+
+  <!-- Guest's Bookings Overview -->
+  <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold m-0">Recent Trips Taken as Guest</h4>
+      <a href="/bookings" class="small text-danger fw-semibold">View All Trips →</a>
+    </div>
+
+    <% if (myBookings.length === 0) { %>
+      <p class="text-secondary mb-0">You have not booked any trips yet. Explore our top-rated stays to plan your journey!</p>
+    <% } else { %>
+      <div class="row row-cols-md-3 row-cols-1 g-3">
+        <% for(let b of myBookings.slice(0, 3)) { %>
+          <div class="col">
+            <div class="border rounded-4 p-3 h-100 bg-light">
+              <span class="badge bg-success rounded-pill mb-2"><%= b.status %></span>
+              <h6 class="fw-bold mb-1 text-truncate"><%= b.listing ? b.listing.title : 'Stay' %></h6>
+              <div class="small text-secondary mb-2"><%= new Date(b.checkIn).toLocaleDateString() %> – <%= new Date(b.checkOut).toLocaleDateString() %></div>
+              <div class="fw-bold text-dark">₹ <%= Number(b.totalPrice).toLocaleString("en-IN") %></div>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+  </div>
+
+</div>

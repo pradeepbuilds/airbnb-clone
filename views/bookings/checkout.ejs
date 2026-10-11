@@ -1,0 +1,216 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="container my-5">
+  
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a href="/listings/<%= listing._id %>" class="btn btn-outline-dark btn-sm rounded-circle p-2">
+      <i class="fa-solid fa-arrow-left"></i>
+    </a>
+    <h2 class="fw-bold m-0">Confirm and pay</h2>
+  </div>
+
+  <div class="row g-5">
+    
+    <!-- Left Column: Booking details & Payment form -->
+    <div class="col-lg-7">
+      
+      <!-- Trip Details -->
+      <div class="border-bottom pb-4 mb-4">
+        <h4 class="fw-bold mb-3">Your trip</h4>
+        
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <div class="fw-bold">Dates</div>
+            <div class="text-secondary small"><%= checkIn %> – <%= checkOut %> (<%= totalNights %> <%= totalNights === 1 ? 'night' : 'nights' %>)</div>
+          </div>
+          <a href="/listings/<%= listing._id %>" class="text-dark fw-semibold small text-decoration-underline">Edit</a>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold">Guests</div>
+            <div class="text-secondary small"><%= guestCount %> <%= guestCount === 1 ? 'guest' : 'guests' %></div>
+          </div>
+          <a href="/listings/<%= listing._id %>" class="text-dark fw-semibold small text-decoration-underline">Edit</a>
+        </div>
+      </div>
+
+      <!-- Payment Section -->
+      <div class="border-bottom pb-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="fw-bold m-0">Payment Options</h4>
+          <div class="d-flex gap-2 fs-5 text-secondary">
+            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle fw-semibold px-2 py-1 small">Razorpay</span>
+            <span class="badge bg-dark bg-opacity-10 text-dark border fw-semibold px-2 py-1 small">UPI / Card</span>
+          </div>
+        </div>
+
+        <form action="/bookings" method="POST" id="checkoutPaymentForm" novalidate class="needs-validation">
+          <input type="hidden" name="booking[listingId]" value="<%= listing._id %>">
+          <input type="hidden" name="booking[checkIn]" value="<%= checkIn %>">
+          <input type="hidden" name="booking[checkOut]" value="<%= checkOut %>">
+          <input type="hidden" name="booking[guestCount]" value="<%= guestCount %>">
+          <input type="hidden" name="booking[razorpay_payment_id]" id="rzpPaymentId">
+          <input type="hidden" name="booking[razorpay_order_id]" id="rzpOrderId">
+          <input type="hidden" name="booking[razorpay_signature]" id="rzpSignature">
+
+          <!-- Special Requests -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Special Requests for Host (Optional)</label>
+            <textarea name="booking[specialRequests]" rows="2" class="form-control rounded-3" placeholder="Estimated arrival time, dietary considerations..."></textarea>
+          </div>
+
+          <!-- Razorpay Instant Checkout -->
+          <% if (typeof razorpayKeyId !== 'undefined' && razorpayKeyId && typeof razorpayOrderId !== 'undefined' && razorpayOrderId) { %>
+            <div class="card p-3 rounded-4 border bg-light mb-4 text-center">
+              <div class="small fw-bold text-muted text-uppercase mb-2">Recommended Payment Method</div>
+              <p class="small text-secondary mb-3">Pay securely with UPI (Google Pay, PhonePe, Paytm), Credit/Debit Card, or NetBanking via Razorpay.</p>
+              <button type="button" id="razorpayPayBtn" class="btn btn-primary py-3 px-4 rounded-pill fw-bold fs-6 shadow-sm w-100" style="background: linear-gradient(to right, #0C2340 0%, #1A4480 100%); border: none;">
+                <i class="fa-solid fa-shield-halved text-info me-2"></i> Pay with Razorpay (₹ <%= totalPrice.toLocaleString("en-IN") %>)
+              </button>
+            </div>
+            
+            <div class="text-center position-relative my-4">
+              <hr>
+              <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 text-muted small fw-semibold">or pay with Card below</span>
+            </div>
+          <% } %>
+
+          <!-- Card Input Group -->
+          <div class="card p-3 rounded-4 border bg-light mb-3">
+            <div class="mb-3">
+              <label class="form-label small fw-bold text-muted text-uppercase">Cardholder Name</label>
+              <input type="text" class="form-control rounded-3" value="<%= currUser.name || currUser.username %>" placeholder="Name on card" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold text-muted text-uppercase">Card Number</label>
+              <div class="input-group">
+                <input type="text" class="form-control rounded-start-3" placeholder="4242 •••• •••• 4242" value="4242 4242 4242 4242" required>
+                <span class="input-group-text bg-white rounded-end-3"><i class="fa-solid fa-lock text-success"></i></span>
+              </div>
+            </div>
+
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label small fw-bold text-muted text-uppercase">Expiration</label>
+                <input type="text" class="form-control rounded-3" placeholder="MM / YY" value="12/28" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-bold text-muted text-uppercase">CVC</label>
+                <input type="text" class="form-control rounded-3" placeholder="123" value="123" required>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cancellation policy note -->
+          <div class="text-secondary small mb-4">
+            By selecting the button below, I agree to the Host's House Rules, Ground Rules for Guests, and that WanderLust can charge my payment method.
+          </div>
+
+          <!-- Direct Submit Button -->
+          <button type="submit" class="btn btn-danger py-3 px-5 rounded-pill fw-bold fs-6 shadow-sm w-100" style="background: linear-gradient(to right, #E61E4D 0%, #E31C5F 50%, #D70466 100%);">
+            <i class="fa-solid fa-lock me-2"></i> Confirm and pay ₹ <%= totalPrice.toLocaleString("en-IN") %>
+          </button>
+        </form>
+
+      </div>
+
+    </div>
+
+    <!-- Right Column: Listing Card & Price Breakdown -->
+    <div class="col-lg-5">
+      <div class="card border rounded-4 p-4 shadow-sm bg-white sticky-top reservation-sticky-col" style="top: 100px;">
+        
+        <!-- Listing Mini Preview -->
+        <div class="d-flex gap-3 pb-3 border-bottom mb-3">
+          <img 
+            src="<%= listing.image && listing.image.url ? listing.image.url : '' %>" 
+            alt="<%= listing.title %>" 
+            class="rounded-3 object-fit-cover" 
+            style="width: 108px; height: 100px;"
+          >
+          <div>
+            <div class="badge bg-light text-dark border mb-1"><%= listing.category || 'Home' %></div>
+            <h6 class="fw-bold mb-1 text-dark"><%= listing.title %></h6>
+            <div class="small text-secondary"><%= listing.location %>, <%= listing.country %></div>
+          </div>
+        </div>
+
+        <!-- Protection Tag -->
+        <div class="d-flex align-items-center gap-2 text-danger small fw-semibold pb-3 border-bottom mb-3">
+          <i class="fa-solid fa-shield-check"></i>
+          <span>WanderCover: Free protection on every booking</span>
+        </div>
+
+        <!-- Price Details -->
+        <h5 class="fw-bold mb-3">Price details</h5>
+        <div class="d-flex justify-content-between mb-2 small text-secondary">
+          <span>₹ <%= Number(listing.price).toLocaleString("en-IN") %> x <%= totalNights %> nights</span>
+          <span>₹ <%= basePrice.toLocaleString("en-IN") %></span>
+        </div>
+        <div class="d-flex justify-content-between mb-2 small text-secondary">
+          <span>Cleaning fee</span>
+          <span>₹ <%= cleaningFee.toLocaleString("en-IN") %></span>
+        </div>
+        <div class="d-flex justify-content-between mb-3 small text-secondary">
+          <span>WanderLust service fee</span>
+          <span>₹ <%= serviceFee.toLocaleString("en-IN") %></span>
+        </div>
+        <hr class="my-2">
+        <div class="d-flex justify-content-between fw-bold text-dark fs-5">
+          <span>Total (INR)</span>
+          <span>₹ <%= totalPrice.toLocaleString("en-IN") %></span>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Razorpay Checkout Integration Script -->
+<% if (typeof razorpayKeyId !== 'undefined' && razorpayKeyId && typeof razorpayOrderId !== 'undefined' && razorpayOrderId) { %>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const razorpayPayBtn = document.getElementById("razorpayPayBtn");
+      const checkoutForm = document.getElementById("checkoutPaymentForm");
+
+      if (razorpayPayBtn) {
+        razorpayPayBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          const options = {
+            key: "<%= razorpayKeyId %>",
+            amount: "<%= Math.round(totalPrice * 100) %>",
+            currency: "INR",
+            name: "WanderLust Stays",
+            description: "Reservation: <%= listing.title.replace(/"/g, '\\"') %>",
+            image: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=200&q=80",
+            order_id: "<%= razorpayOrderId %>",
+            prefill: {
+              name: "<%= currUser.name || currUser.username %>",
+              email: "<%= currUser.email %>",
+              contact: "<%= currUser.phone || '9876543210' %>"
+            },
+            theme: {
+              color: "#FF385C"
+            },
+            handler: function (response) {
+              document.getElementById("rzpPaymentId").value = response.razorpay_payment_id;
+              document.getElementById("rzpOrderId").value = response.razorpay_order_id;
+              document.getElementById("rzpSignature").value = response.razorpay_signature;
+              checkoutForm.submit();
+            }
+          };
+
+          const rzpInstance = new Razorpay(options);
+          rzpInstance.on('payment.failed', function (resp) {
+            alert("Payment declined: " + (resp.error ? resp.error.description : "Unknown error"));
+          });
+          rzpInstance.open();
+        });
+      }
+    });
+  </script>
+<% } %>

@@ -1,0 +1,76 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      
+      <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 text-center">
+        
+        <div class="mb-4">
+          <div class="d-inline-flex p-3 rounded-circle bg-success bg-opacity-10 text-success mb-3">
+            <i class="fa-solid fa-circle-check fs-1"></i>
+          </div>
+          <h2 class="fw-bold mb-1">Reservation Confirmed!</h2>
+          <p class="text-secondary">You're going to <%= booking.listing ? booking.listing.location : 'your destination' %>!</p>
+        </div>
+
+        <div class="card bg-light border rounded-4 p-4 text-start mb-4">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <span class="small text-muted text-uppercase fw-bold">Reservation Code</span>
+              <div class="fw-bold text-dark fs-6 text-break-all"><%= booking._id %></div>
+            </div>
+            <div class="col-sm-6">
+              <span class="small text-muted text-uppercase fw-bold">Transaction Reference</span>
+              <div class="fw-bold text-dark fs-6 text-break-all"><%= booking.transactionId %></div>
+            </div>
+            <div class="col-sm-6">
+              <span class="small text-muted text-uppercase fw-bold">Check-in</span>
+              <div class="fw-semibold text-dark"><%= new Date(booking.checkIn).toLocaleDateString("en-US", { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) %></div>
+            </div>
+            <div class="col-sm-6">
+              <span class="small text-muted text-uppercase fw-bold">Checkout</span>
+              <div class="fw-semibold text-dark"><%= new Date(booking.checkOut).toLocaleDateString("en-US", { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) %></div>
+            </div>
+            <div class="col-sm-6">
+              <span class="small text-muted text-uppercase fw-bold">Total Paid</span>
+              <div class="fw-bold text-success fs-5">₹ <%= Number(booking.totalPrice).toLocaleString("en-IN") %></div>
+            </div>
+            <div class="col-sm-6">
+              <span class="small text-muted text-uppercase fw-bold">Status</span>
+              <div><span class="badge bg-success rounded-pill px-3 py-1">Confirmed & Paid</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Listing Details snippet -->
+        <% if (booking.listing) { %>
+          <div class="d-flex align-items-center gap-3 border p-3 rounded-3 mb-4 text-start">
+            <img 
+              src="<%= booking.listing.image && booking.listing.image.url ? booking.listing.image.url : '' %>" 
+              alt="<%= booking.listing.title %>" 
+              class="rounded-3 object-fit-cover" 
+              style="width: 80px; height: 80px;"
+            >
+            <div>
+              <h6 class="fw-bold mb-1"><%= booking.listing.title %></h6>
+              <div class="small text-secondary"><%= booking.listing.location %>, <%= booking.listing.country %></div>
+              <a href="/listings/<%= booking.listing._id %>" class="small text-danger fw-semibold text-decoration-none">View Listing Page →</a>
+            </div>
+          </div>
+        <% } %>
+
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+          <a href="/payments/invoices/<%= booking._id %>" class="btn btn-outline-dark rounded-pill px-4">
+            <i class="fa-solid fa-receipt me-2"></i> View Tax Invoice
+          </a>
+          <a href="/bookings" class="btn btn-danger rounded-pill px-4" style="background: linear-gradient(to right, #E61E4D 0%, #E31C5F 50%, #D70466 100%);">
+            <i class="fa-solid fa-suitcase me-2"></i> View My Trips
+          </a>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>

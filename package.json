@@ -1,0 +1,40 @@
+{
+  "name": "airbnbproject",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "Pradeep Sanap",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "test": "node --test tests/*.test.js",
+    "seed": "node init/app.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "connect-flash": "^0.1.1",
+    "connect-mongo": "^6.0.0",
+    "connect-pg-simple": "^10.0.0",
+    "dotenv": "^18.0.7",
+    "ejs": "^4.0.1",
+    "ejs-mate": "^4.0.0",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.7.1",
+    "express-session": "^1.19.0",
+    "flash": "^1.1.0",
+    "helmet": "^8.3.0",
+    "joi": "^18.1.1",
+    "method-override": "^3.0.0",
+    "mongoose": "^9.3.3",
+    "multer": "^2.4.0",
+    "passport": "^0.7.0",
+    "passport-local": "^1.0.0",
+    "passport-local-mongoose": "^9.0.1",
+    "pg": "^8.23.1",
+    "razorpay": "^2.9.8",
+    "sequelize": "^6.37.8",
+    "stripe": "^23.0.0"
+  }
+}

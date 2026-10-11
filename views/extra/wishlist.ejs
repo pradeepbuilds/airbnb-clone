@@ -1,0 +1,58 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="container my-5">
+  <div class="mb-4">
+    <h2 class="fw-bold mb-1">Your Wishlists</h2>
+    <p class="text-secondary">Saved stays and dreams for future getaways</p>
+  </div>
+
+  <% if (!wishlist || wishlist.length === 0) { %>
+    <div class="card border rounded-4 p-5 text-center bg-light">
+      <i class="fa-regular fa-heart fs-1 text-danger mb-3"></i>
+      <h4 class="fw-bold">Your wishlist is empty</h4>
+      <p class="text-secondary">As you search, tap the heart icon on listings you love to save them here.</p>
+      <div class="mt-2">
+        <a href="/listings" class="btn btn-dark rounded-pill px-4">Start exploring</a>
+      </div>
+    </div>
+  <% } else { %>
+    <div class="row row-cols-xl-4 row-cols-lg-3 row-cols-md-2 row-cols-1 g-4">
+      <% for(let listing of wishlist) { %>
+        <div class="col">
+          <div class="listing-card h-100 position-relative">
+            
+            <form action="/wishlist/<%= listing._id %>" method="POST" class="wishlist-form position-absolute top-0 end-0 m-3 z-3">
+              <button type="submit" class="wishlist-btn active" title="Remove from wishlist">
+                <i class="fa-solid fa-heart text-danger"></i>
+              </button>
+            </form>
+
+            <a href="/listings/<%= listing._id %>" class="listing-card-link text-decoration-none">
+              <div class="listing-img-box position-relative overflow-hidden rounded-4">
+                <img 
+                  src="<%= listing.image && listing.image.url ? listing.image.url : 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=60' %>" 
+                  class="listing-img w-100" 
+                  alt="<%= listing.title %>"
+                >
+                <div class="category-badge-pill position-absolute bottom-0 start-0 m-2 px-2 py-1 bg-dark bg-opacity-75 text-white rounded-pill small">
+                  <%= listing.category || 'Trending' %>
+                </div>
+              </div>
+
+              <div class="listing-info mt-2">
+                <h6 class="fw-bold mb-0 text-dark text-truncate"><%= listing.location %>, <%= listing.country %></h6>
+                <div class="text-muted small text-truncate mt-1"><%= listing.title %></div>
+                <div class="price-container mt-2">
+                  <span class="fw-bold text-dark fs-6">₹ <%= Number(listing.price).toLocaleString("en-IN") %></span>
+                  <span class="text-secondary small"> / night</span>
+                </div>
+              </div>
+            </a>
+
+          </div>
+        </div>
+      <% } %>
+    </div>
+  <% } %>
+
+</div>

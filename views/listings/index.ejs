@@ -1,0 +1,221 @@
+<% layout('layouts/boilerplate') %>
+
+<!-- Category Filter Pills Bar & Tax Toggle -->
+<div class="filters-container mt-3 mb-4">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+    
+    <!-- Category Carousel -->
+    <div class="category-scroll-wrapper">
+      <div class="category-pills d-flex align-items-center gap-4">
+        
+        <a href="/listings" class="category-pill <%= currentCategory === 'All' ? 'active' : '' %>">
+          <i class="fa-solid fa-fire"></i>
+          <span>All</span>
+        </a>
+
+        <a href="/listings?category=Trending" class="category-pill <%= currentCategory === 'Trending' ? 'active' : '' %>">
+          <i class="fa-solid fa-arrow-trend-up"></i>
+          <span>Trending</span>
+        </a>
+
+        <a href="/listings?category=Beachfront" class="category-pill <%= currentCategory === 'Beachfront' ? 'active' : '' %>">
+          <i class="fa-solid fa-umbrella-beach"></i>
+          <span>Beachfront</span>
+        </a>
+
+        <a href="/listings?category=Rooms" class="category-pill <%= currentCategory === 'Rooms' ? 'active' : '' %>">
+          <i class="fa-solid fa-bed"></i>
+          <span>Rooms</span>
+        </a>
+
+        <a href="/listings?category=Iconic Cities" class="category-pill <%= currentCategory === 'Iconic Cities' ? 'active' : '' %>">
+          <i class="fa-solid fa-mountain-city"></i>
+          <span>Iconic Cities</span>
+        </a>
+
+        <a href="/listings?category=Mountains" class="category-pill <%= currentCategory === 'Mountains' ? 'active' : '' %>">
+          <i class="fa-solid fa-mountain"></i>
+          <span>Mountains</span>
+        </a>
+
+        <a href="/listings?category=Castles" class="category-pill <%= currentCategory === 'Castles' ? 'active' : '' %>">
+          <i class="fa-brands fa-fort-awesome"></i>
+          <span>Castles</span>
+        </a>
+
+        <a href="/listings?category=Amazing Pools" class="category-pill <%= currentCategory === 'Amazing Pools' ? 'active' : '' %>">
+          <i class="fa-solid fa-person-swimming"></i>
+          <span>Amazing Pools</span>
+        </a>
+
+        <a href="/listings?category=Camping" class="category-pill <%= currentCategory === 'Camping' ? 'active' : '' %>">
+          <i class="fa-solid fa-campground"></i>
+          <span>Camping</span>
+        </a>
+
+        <a href="/listings?category=Farms" class="category-pill <%= currentCategory === 'Farms' ? 'active' : '' %>">
+          <i class="fa-solid fa-cow"></i>
+          <span>Farms</span>
+        </a>
+
+        <a href="/listings?category=Arctic" class="category-pill <%= currentCategory === 'Arctic' ? 'active' : '' %>">
+          <i class="fa-regular fa-snowflake"></i>
+          <span>Arctic</span>
+        </a>
+
+        <a href="/listings?category=Villas" class="category-pill <%= currentCategory === 'Villas' ? 'active' : '' %>">
+          <i class="fa-solid fa-hotel"></i>
+          <span>Villas</span>
+        </a>
+
+        <a href="/listings?category=Cabins" class="category-pill <%= currentCategory === 'Cabins' ? 'active' : '' %>">
+          <i class="fa-solid fa-house-chimney-window"></i>
+          <span>Cabins</span>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- Filter Actions: Tax Toggle & Map View Button -->
+    <div class="d-flex align-items-center gap-3 ms-auto filter-action-controls">
+      
+      <!-- Price Filter Dropdown -->
+      <div class="dropdown">
+        <button class="btn btn-outline-secondary rounded-4 px-3 py-2 btn-sm dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+          <i class="fa-solid fa-sliders"></i> Filters
+        </button>
+        <div class="dropdown-menu dropdown-menu-end p-3 shadow-lg rounded-4 border-0" style="min-width: 280px;">
+          <form action="/listings" method="GET">
+            <% if (currentCategory && currentCategory !== 'All') { %>
+              <input type="hidden" name="category" value="<%= currentCategory %>">
+            <% } %>
+            <h6 class="fw-bold mb-3">Price Range per Night</h6>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="small text-muted">Min Price (₹)</label>
+                <input type="number" name="minPrice" value="<%= minPrice %>" placeholder="0" class="form-control form-control-sm">
+              </div>
+              <div class="col-6">
+                <label class="small text-muted">Max Price (₹)</label>
+                <input type="number" name="maxPrice" value="<%= maxPrice %>" placeholder="50000" class="form-control form-control-sm">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-dark btn-sm w-100 rounded-pill">Apply Filter</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tax Switch Toggle (Classic Airbnb) -->
+      <div class="tax-toggle-box d-flex align-items-center px-3 py-2 border rounded-4 bg-white">
+        <div class="form-check form-switch m-0 d-flex align-items-center gap-2">
+          <input class="form-check-input" type="checkbox" role="switch" id="taxSwitch">
+          <label class="form-check-label small fw-semibold text-secondary" for="taxSwitch">Display total before taxes</label>
+        </div>
+      </div>
+
+      <!-- Map / Grid Toggle Button -->
+      <button class="btn btn-dark rounded-pill px-3 py-2 btn-sm d-flex align-items-center gap-2" id="toggleMapBtn">
+        <i class="fa-solid fa-map"></i>
+        <span id="mapBtnText">Show Map</span>
+      </button>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- Interactive Global Map Container (Hidden by default, toggled via Show Map button) -->
+<div id="listingsMapContainer" class="mb-4 rounded-4 overflow-hidden border shadow-sm" style="display: none; height: 480px;">
+  <div id="allListingsMap" style="height: 100%; width: 100%;"></div>
+</div>
+
+<!-- Listings Cards Grid -->
+<% if (allListings.length === 0) { %>
+  <div class="text-center py-5 my-5">
+    <i class="fa-solid fa-compass-slash fs-1 text-muted mb-3"></i>
+    <h3 class="fw-bold">No exact matches found</h3>
+    <p class="text-muted">Try changing your search destination or clearing active filters.</p>
+    <a href="/listings" class="btn btn-dark rounded-pill px-4 mt-2">Clear all filters</a>
+  </div>
+<% } else { %>
+  <div class="row row-cols-xl-4 row-cols-lg-3 row-cols-md-2 row-cols-1 g-4 mb-5" id="listingsGrid">
+    <% for (let listing of allListings) { %>
+      <div class="col">
+        <div class="listing-card h-100 position-relative">
+          
+          <!-- Wishlist Heart Button -->
+          <form action="/wishlist/<%= listing._id %>" method="POST" class="wishlist-form position-absolute top-0 end-0 m-3 z-3">
+            <button type="submit" class="wishlist-btn" title="Add to wishlist">
+              <i class="fa-solid fa-heart"></i>
+            </button>
+          </form>
+
+          <a href="/listings/<%= listing._id %>" class="listing-card-link text-decoration-none">
+            <!-- Image Carousel Container -->
+            <div class="listing-img-box position-relative overflow-hidden rounded-4">
+              <img 
+                src="<%= listing.image && listing.image.url ? listing.image.url : 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=60' %>" 
+                class="listing-img w-100" 
+                alt="<%= listing.title %>"
+                loading="lazy"
+              >
+              <div class="category-badge-pill position-absolute bottom-0 start-0 m-2 px-2 py-1 bg-dark bg-opacity-75 text-white rounded-pill small">
+                <%= listing.category || 'Trending' %>
+              </div>
+            </div>
+
+            <!-- Card Info -->
+            <div class="listing-info mt-2">
+              <div class="d-flex justify-content-between align-items-start">
+                <h6 class="fw-bold mb-0 text-dark text-truncate" style="max-width: 80%;">
+                  <%= listing.location %>, <%= listing.country %>
+                </h6>
+                <div class="rating-badge small fw-semibold text-dark d-flex align-items-center gap-1">
+                  <i class="fa-solid fa-star text-danger small"></i>
+                  <span><%= (4.5 + (listing.title.length % 5) * 0.1).toFixed(1) %></span>
+                </div>
+              </div>
+
+              <div class="text-muted small text-truncate mt-1">
+                <%= listing.title %>
+              </div>
+
+              <!-- Price per night -->
+              <div class="price-container mt-2">
+                <span class="base-price fw-bold text-dark fs-6" data-base="<%= listing.price %>">
+                  ₹ <%= Number(listing.price).toLocaleString("en-IN") %>
+                </span>
+                <span class="text-secondary small"> / night</span>
+
+                <div class="tax-info small text-secondary mt-1" style="display: none;">
+                  <span class="text-danger fw-semibold">₹ <%= Math.round(Number(listing.price) * 1.18).toLocaleString("en-IN") %></span> total after taxes (18% GST)
+                </div>
+              </div>
+
+            </div>
+          </a>
+
+        </div>
+      </div>
+    <% } %>
+  </div>
+<% } %>
+
+<!-- Embedded Listing Data for Leaflet Map -->
+<script>
+  window.listingsMapData = [
+    <% for(let listing of allListings) { %>
+      {
+        id: "<%= listing._id %>",
+        title: "<%= listing.title.replace(/"/g, '\\"') %>",
+        location: "<%= listing.location.replace(/"/g, '\\"') %>, <%= listing.country.replace(/"/g, '\\"') %>",
+        price: "<%= listing.price %>",
+        imageUrl: "<%= listing.image && listing.image.url ? listing.image.url : '' %>",
+        coordinates: [
+          <%= listing.geometry && listing.geometry.coordinates ? listing.geometry.coordinates[1] : 28.6139 %>,
+          <%= listing.geometry && listing.geometry.coordinates ? listing.geometry.coordinates[0] : 77.2090 %>
+        ]
+      },
+    <% } %>
+  ];
+</script>
