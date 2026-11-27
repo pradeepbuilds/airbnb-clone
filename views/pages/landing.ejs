@@ -1,0 +1,108 @@
+<% layout('layouts/boilerplate') %>
+
+<!-- Hero Section with Shared Animated Travel Map Background -->
+<section class="travel-hero-section my-4 p-4 p-md-5 shadow-lg">
+  <%- include('../includes/travel-video-bg', { overlayVariant: 'hero' }) %>
+
+  <div class="travel-hero-content">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <span class="badge bg-white bg-opacity-10 text-white border border-white border-opacity-25 rounded-pill px-3 py-2 mb-3">
+          Verified Global Stays & Boutique Homes
+        </span>
+        <h1 class="display-5 fw-bold mb-3 text-white">
+          Discover extraordinary stays across destinations worldwide
+        </h1>
+        <p class="lead text-white text-opacity-75 mb-4" style="max-width: 620px;">
+          Browse verified homes, villas, cabins, and city apartments with instant availability checks and secure Razorpay bookings.
+        </p>
+
+        <!-- Hero Search Pill -->
+        <form action="/listings" method="GET" class="bg-white rounded-4 rounded-md-pill p-2 shadow-lg d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2" style="max-width: 640px;">
+          <div class="d-flex align-items-center flex-grow-1 px-3">
+            <i class="fa-solid fa-location-dot text-danger me-2"></i>
+            <input
+              type="text"
+              name="search"
+              class="form-control border-0 shadow-none text-dark"
+              placeholder="Search city, destination, or property..."
+            >
+          </div>
+          <button type="submit" class="btn btn-danger rounded-pill px-4 py-2 fw-bold" style="background: linear-gradient(to right, #E61E4D 0%, #E31C5F 50%, #D70466 100%);">
+            <i class="fa-solid fa-magnifying-glass me-1"></i> Search Stays
+          </button>
+        </form>
+
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a href="/listings" class="btn btn-light rounded-pill px-4 py-2 fw-semibold text-dark">
+            Explore All Properties
+          </a>
+          <% if (!currUser) { %>
+            <a href="/signup" class="btn btn-outline-light rounded-pill px-4 py-2 fw-semibold">
+              Become a Verified Host
+            </a>
+          <% } else if (isApprovedHost) { %>
+            <a href="/host/dashboard" class="btn btn-outline-light rounded-pill px-4 py-2 fw-semibold">
+              Open Host Portal
+            </a>
+          <% } else if (isSuperAdmin) { %>
+            <a href="/admin" class="btn btn-outline-light rounded-pill px-4 py-2 fw-semibold">
+              Open Admin Console
+            </a>
+          <% } else { %>
+            <a href="/home" class="btn btn-outline-light rounded-pill px-4 py-2 fw-semibold">
+              Go to Guest Home
+            </a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Quick Category Highlights -->
+<section class="my-5">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div>
+      <h3 class="fw-bold mb-1">Featured Stays</h3>
+      <p class="text-secondary small mb-0">Handpicked verified listings ready for your next journey</p>
+    </div>
+    <a href="/listings" class="btn btn-outline-dark btn-sm rounded-pill px-3">View All →</a>
+  </div>
+
+  <% if (!featuredListings || featuredListings.length === 0) { %>
+    <div class="card border rounded-4 p-5 text-center bg-light">
+      <p class="text-secondary mb-0">No approved stays available right now.</p>
+    </div>
+  <% } else { %>
+    <div class="row row-cols-xl-4 row-cols-lg-3 row-cols-md-2 row-cols-1 g-4">
+      <% for (let listing of featuredListings) { %>
+        <div class="col">
+          <div class="listing-card h-100">
+            <a href="/listings/<%= listing.id %>" class="listing-card-link text-decoration-none">
+              <div class="listing-img-box position-relative overflow-hidden rounded-4">
+                <img
+                  src="<%= listing.image && listing.image.url ? listing.image.url : 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=60' %>"
+                  class="listing-img w-100"
+                  alt="<%= listing.title %>"
+                  loading="lazy"
+                >
+                <div class="category-badge-pill position-absolute bottom-0 start-0 m-2 px-2 py-1 bg-dark bg-opacity-75 text-white rounded-pill small">
+                  <%= listing.category || 'Trending' %>
+                </div>
+              </div>
+              <div class="listing-info mt-2">
+                <h6 class="fw-bold mb-0 text-dark text-truncate"><%= listing.location %>, <%= listing.country %></h6>
+                <div class="text-muted small text-truncate mt-1"><%= listing.title %></div>
+                <div class="price-container mt-2">
+                  <span class="fw-bold text-dark fs-6">₹ <%= Number(listing.price).toLocaleString("en-IN") %></span>
+                  <span class="text-secondary small"> / night</span>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  <% } %>
+</section>

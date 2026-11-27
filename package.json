@@ -10,6 +10,11 @@
     "start": "node index.js",
     "dev": "node --watch index.js",
     "test": "node --test tests/*.test.js",
+    "migrate": "node migrations/runner.js up",
+    "migrate:down": "node migrations/runner.js down",
+    "backup": "node scripts/backupTables.js",
+    "admin:bootstrap": "node scripts/bootstrapAdmin.js",
+    "admin:set-password": "node scripts/bootstrapAdmin.js --set-password",
     "seed": "node init/app.js"
   },
   "dependencies": {

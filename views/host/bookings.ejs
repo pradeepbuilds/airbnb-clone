@@ -1,0 +1,45 @@
+<% layout('layouts/host') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h2 class="fw-bold mb-1">Guest Reservations</h2>
+    <p class="text-secondary mb-0">Bookings made exclusively on your properties</p>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+  <% if (receivedBookings.length === 0) { %>
+    <p class="text-secondary mb-0">No incoming bookings on your properties yet.</p>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Guest</th>
+            <th>Property</th>
+            <th>Dates</th>
+            <th>Guests</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th class="text-end">Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (let b of receivedBookings) { %>
+            <tr>
+              <td class="fw-semibold"><%= b.guest ? (b.guest.name || b.guest.username) : 'Guest' %></td>
+              <td><%= b.listing ? b.listing.title : 'Property' %></td>
+              <td class="small text-secondary"><%= new Date(b.checkIn).toLocaleDateString() %> – <%= new Date(b.checkOut).toLocaleDateString() %></td>
+              <td><%= b.guestCount %></td>
+              <td class="fw-bold text-success">₹ <%= Number(b.totalPrice).toLocaleString("en-IN") %></td>
+              <td><span class="badge bg-success rounded-pill text-uppercase"><%= b.status %></span></td>
+              <td class="text-end">
+                <a href="/bookings/<%= b.id %>/confirmation" class="btn btn-sm btn-outline-dark rounded-pill px-3">View</a>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>

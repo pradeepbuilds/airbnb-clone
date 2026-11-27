@@ -1,0 +1,48 @@
+<% layout('layouts/auth') %>
+
+<div class="row justify-content-center my-4">
+  <div class="col-lg-6 col-md-8">
+    <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white text-center">
+      <div class="mb-3">
+        <div class="d-inline-flex p-3 rounded-circle bg-warning bg-opacity-15 text-warning">
+          <i class="fa-solid fa-hourglass-half fs-1"></i>
+        </div>
+      </div>
+
+      <h3 class="fw-bold mb-2">Verification Pending</h3>
+      <p class="text-secondary mb-4">
+        Your host application is under review by our administrator team. Listing creation and property management remain locked until your verification is approved.
+      </p>
+
+      <% if (verification) { %>
+        <div class="card bg-light border rounded-4 p-3 text-start mb-4 small">
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-secondary">Legal Name</span>
+            <span class="fw-semibold"><%= verification.legalName %></span>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-secondary">ID Document</span>
+            <span class="fw-semibold"><%= verification.idType %> (•••• <%= verification.idNumberLast4 %>)</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-secondary">Submitted</span>
+            <span class="fw-semibold"><%= new Date(verification.submittedAt).toLocaleString() %></span>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span class="text-secondary">Uploaded Files</span>
+            <span class="fw-semibold">
+              <% (verification.documents || []).forEach((doc, idx) => { %>
+                <a href="/host/verification/documents/<%= verification.id %>/<%= idx %>" target="_blank" class="text-decoration-underline me-2">Document <%= idx + 1 %></a>
+              <% }) %>
+            </span>
+          </div>
+        </div>
+      <% } %>
+
+      <div class="d-flex justify-content-center gap-2 flex-wrap">
+        <a href="/host/verification-status" class="btn btn-outline-dark rounded-pill px-4">Refresh Status</a>
+        <a href="/listings" class="btn btn-light border rounded-pill px-4">Browse Public Stays</a>
+      </div>
+    </div>
+  </div>
+</div>

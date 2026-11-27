@@ -1,5 +1,21 @@
 <% layout('layouts/boilerplate') %>
 
+<!-- Shared Atmospheric Travel Banner -->
+<section class="travel-hero-section travel-hero-compact mt-3 mb-3 p-4 shadow-sm">
+  <%- include('../includes/travel-video-bg', { overlayVariant: 'listing' }) %>
+  <div class="travel-hero-content d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+      <h2 class="fw-bold text-white mb-1">Explore Verified Properties</h2>
+      <p class="text-white text-opacity-75 small mb-0">
+        Filter by category, destination, or nightly price
+      </p>
+    </div>
+    <span class="badge bg-white text-dark rounded-pill px-3 py-2 fw-semibold shadow-sm">
+      <%= allListings.length %> <%= allListings.length === 1 ? 'Stay' : 'Stays' %> Available
+    </span>
+  </div>
+</section>
+
 <!-- Category Filter Pills Bar & Tax Toggle -->
 <div class="filters-container mt-3 mb-4">
   <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
@@ -113,20 +129,9 @@
         </div>
       </div>
 
-      <!-- Map / Grid Toggle Button -->
-      <button class="btn btn-dark rounded-pill px-3 py-2 btn-sm d-flex align-items-center gap-2" id="toggleMapBtn">
-        <i class="fa-solid fa-map"></i>
-        <span id="mapBtnText">Show Map</span>
-      </button>
-
     </div>
 
   </div>
-</div>
-
-<!-- Interactive Global Map Container (Hidden by default, toggled via Show Map button) -->
-<div id="listingsMapContainer" class="mb-4 rounded-4 overflow-hidden border shadow-sm" style="display: none; height: 480px;">
-  <div id="allListingsMap" style="height: 100%; width: 100%;"></div>
 </div>
 
 <!-- Listings Cards Grid -->
@@ -200,22 +205,3 @@
     <% } %>
   </div>
 <% } %>
-
-<!-- Embedded Listing Data for Leaflet Map -->
-<script>
-  window.listingsMapData = [
-    <% for(let listing of allListings) { %>
-      {
-        id: "<%= listing._id %>",
-        title: "<%= listing.title.replace(/"/g, '\\"') %>",
-        location: "<%= listing.location.replace(/"/g, '\\"') %>, <%= listing.country.replace(/"/g, '\\"') %>",
-        price: "<%= listing.price %>",
-        imageUrl: "<%= listing.image && listing.image.url ? listing.image.url : '' %>",
-        coordinates: [
-          <%= listing.geometry && listing.geometry.coordinates ? listing.geometry.coordinates[1] : 28.6139 %>,
-          <%= listing.geometry && listing.geometry.coordinates ? listing.geometry.coordinates[0] : 77.2090 %>
-        ]
-      },
-    <% } %>
-  ];
-</script>

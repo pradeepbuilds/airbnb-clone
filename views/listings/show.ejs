@@ -78,12 +78,7 @@
             <%= listing.maxGuests || 4 %> guests · <%= listing.bedrooms || 2 %> bedrooms · <%= listing.bathrooms || 1 %> baths · Dedicated workspace
           </p>
         </div>
-        <img 
-          src="<%= listing.owner && listing.owner.avatar ? listing.owner.avatar : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80' %>" 
-          alt="Host avatar" 
-          class="rounded-circle border"
-          style="width: 56px; height: 56px; object-fit: cover;"
-        >
+        <%- include('../includes/avatar', { avatarUser: listing.owner, size: 56 }) %>
       </div>
 
       <!-- Highlights -->
@@ -131,13 +126,6 @@
             </div>
           <% } %>
         </div>
-      </div>
-
-      <!-- Interactive Leaflet Map -->
-      <div class="py-4 border-bottom">
-        <h5 class="fw-bold mb-2">Where you'll be</h5>
-        <p class="text-secondary small mb-3"><%= listing.location %>, <%= listing.country %></p>
-        <div id="singleListingMap" class="rounded-4 overflow-hidden border shadow-sm" style="height: 360px; width: 100%;"></div>
       </div>
 
       <!-- Reviews Section -->
@@ -198,11 +186,7 @@
               <div class="review-box border rounded-4 p-3 bg-white h-100">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                   <div class="d-flex align-items-center gap-2">
-                    <img 
-                      src="<%= review.author && review.author.avatar ? review.author.avatar : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80' %>" 
-                      class="rounded-circle border" 
-                      style="width: 38px; height: 38px; object-fit: cover;"
-                    >
+                    <%- include('../includes/avatar', { avatarUser: review.author, size: 38 }) %>
                     <div>
                       <div class="fw-semibold small text-dark"><%= review.author ? review.author.username : 'Anonymous Guest' %></div>
                       <div class="text-muted" style="font-size: 11px;">
@@ -237,8 +221,8 @@
                   </form>
                 <% } %>
 
-                <!-- Delete review (Author or Admin) -->
-                <% if (currUser && review.author && (review.author._id.equals(currUser._id) || currUser.role === 'admin')) { %>
+                <!-- Delete review (Author or Super Admin) -->
+                <% if (currUser && ((review.author && review.author._id.equals(currUser._id)) || isSuperAdmin)) { %>
                   <form method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE" class="mt-2 text-end">
                     <button class="btn btn-link text-danger text-decoration-none p-0 small" style="font-size: 12px;">
                       <i class="fa-regular fa-trash-can me-1"></i> Delete
@@ -333,8 +317,8 @@
 
           </form>
 
-          <!-- Host Edit/Delete Actions (Only owner or admin) -->
-          <% if (currUser && (listing.owner && listing.owner._id.equals(currUser._id) || currUser.role === 'admin')) { %>
+          <!-- Host Edit/Delete Actions (Only approved owner or super admin) -->
+          <% if (currUser && ((listing.owner && listing.owner._id.equals(currUser._id) && isApprovedHost) || isSuperAdmin)) { %>
             <hr class="my-3">
             <div class="d-flex gap-2">
               <a href="/listings/<%= listing._id %>/edit" class="btn btn-outline-dark btn-sm rounded-pill w-50">
@@ -355,9 +339,8 @@
   </div>
 </div>
 
-<!-- Map & Date Picker Initialization -->
+<!-- Date Picker Initialization -->
 <script>
-  window.listingCoords = [<%= coords[0] %>, <%= coords[1] %>];
   window.listingPrice = <%= listing.price %>;
   window.cleaningFee = <%= listing.cleaningFee || 500 %>;
   window.serviceFee = <%= listing.serviceFee || 300 %>;

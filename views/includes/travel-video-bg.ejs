@@ -1,0 +1,26 @@
+<%
+  const overlayMode = typeof overlayVariant !== 'undefined' ? overlayVariant : 'hero';
+  const containerClass = typeof wrapperClass !== 'undefined' ? wrapperClass : '';
+%>
+<div class="travel-video-bg-wrapper travel-video-overlay-<%= overlayMode %> <%= containerClass %>" aria-hidden="true">
+  <img
+    src="/videos/travel-map-poster.jpg"
+    alt=""
+    class="travel-bg-poster"
+    loading="eager"
+    decoding="async"
+  >
+  <video
+    class="travel-bg-video"
+    autoplay
+    muted
+    loop
+    playsinline
+    preload="metadata"
+    poster="/videos/travel-map-poster.jpg"
+    tabindex="-1"
+  >
+    <source src="/videos/travel-map-bg.mp4" type="video/mp4">
+  </video>
+  <div class="travel-video-scrim"></div>
+</div>

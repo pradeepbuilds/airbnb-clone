@@ -1,0 +1,115 @@
+<% layout('layouts/host') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h2 class="fw-bold mb-1">Host Overview</h2>
+    <p class="text-secondary mb-0">Welcome back, <%= user.name || user.username %>. Manage your verified properties and guest stays.</p>
+  </div>
+  <a href="/listings/new" class="btn btn-danger rounded-pill px-4 shadow-sm" style="background: linear-gradient(to right, #E61E4D 0%, #E31C5F 50%, #D70466 100%);">
+    <i class="fa-solid fa-plus me-1"></i> Add New Property
+  </a>
+</div>
+
+<div class="row g-3 g-md-4 mb-4">
+  <div class="col-12 col-md-4">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white border-start border-4 border-success h-100">
+      <div class="text-secondary small text-uppercase fw-bold mb-1">Host Earnings</div>
+      <div class="kpi-metric-val text-success">₹ <%= totalHostEarnings.toLocaleString("en-IN") %></div>
+      <div class="small text-muted mt-1">Confirmed & completed bookings</div>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white border-start border-4 border-primary h-100">
+      <div class="text-secondary small text-uppercase fw-bold mb-1">Your Properties</div>
+      <div class="kpi-metric-val text-dark"><%= hostedListings.length %></div>
+      <div class="small text-muted mt-1">
+        <%= hostedListings.filter((l) => l.status === 'APPROVED').length %> active ·
+        <%= hostedListings.filter((l) => l.status === 'PENDING').length %> pending review
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white border-start border-4 border-warning h-100">
+      <div class="text-secondary small text-uppercase fw-bold mb-1">Incoming Bookings</div>
+      <div class="kpi-metric-val text-dark"><%= receivedBookings.length %></div>
+      <div class="small text-muted mt-1">Across your properties</div>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold m-0">Your Properties</h5>
+    <a href="/host/listings" class="small text-danger fw-semibold">Manage All →</a>
+  </div>
+  <% if (hostedListings.length === 0) { %>
+    <p class="text-secondary mb-0">No properties yet. <a href="/listings/new" class="text-danger fw-semibold">Create your first listing</a>.</p>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Property</th>
+            <th>Location</th>
+            <th>Price / Night</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (let listing of hostedListings.slice(0, 6)) { %>
+            <tr>
+              <td class="fw-semibold"><%= listing.title %></td>
+              <td class="small text-secondary"><%= listing.location %>, <%= listing.country %></td>
+              <td class="fw-bold">₹ <%= Number(listing.price).toLocaleString("en-IN") %></td>
+              <td>
+                <span class="badge <%= listing.status === 'APPROVED' ? 'bg-success' : (listing.status === 'REJECTED' ? 'bg-danger' : 'bg-warning text-dark') %> rounded-pill">
+                  <%= listing.status %>
+                </span>
+              </td>
+              <td class="text-end">
+                <a href="/listings/<%= listing.id %>/edit" class="btn btn-sm btn-outline-dark rounded-pill px-3">Edit</a>
+                <a href="/listings/<%= listing.id %>" class="btn btn-sm btn-light border rounded-pill px-3">View</a>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold m-0">Recent Incoming Reservations</h5>
+    <a href="/host/bookings" class="small text-danger fw-semibold">View All →</a>
+  </div>
+  <% if (receivedBookings.length === 0) { %>
+    <p class="text-secondary mb-0">No reservations received on your properties yet.</p>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Guest</th>
+            <th>Property</th>
+            <th>Dates</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (let b of receivedBookings.slice(0, 6)) { %>
+            <tr>
+              <td class="fw-semibold"><%= b.guest ? (b.guest.name || b.guest.username) : 'Guest' %></td>
+              <td><%= b.listing ? b.listing.title : 'Property' %></td>
+              <td class="small text-secondary"><%= new Date(b.checkIn).toLocaleDateString() %> – <%= new Date(b.checkOut).toLocaleDateString() %></td>
+              <td class="fw-bold text-success">₹ <%= Number(b.totalPrice).toLocaleString("en-IN") %></td>
+              <td><span class="badge bg-success rounded-pill text-uppercase"><%= b.status %></span></td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>

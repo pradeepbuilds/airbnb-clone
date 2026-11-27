@@ -1,0 +1,132 @@
+<% layout('layouts/boilerplate') %>
+
+<!-- Guest Home Hero Banner with Shared Animated Travel Background -->
+<section class="travel-hero-section travel-hero-compact my-4 p-4 p-md-5 shadow-sm">
+  <%- include('../includes/travel-video-bg', { overlayVariant: 'hero' }) %>
+
+  <div class="travel-hero-content">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <span class="badge bg-white bg-opacity-10 text-white border border-white border-opacity-25 rounded-pill px-3 py-1 mb-2">
+          Guest Discovery Home
+        </span>
+        <h2 class="fw-bold text-white mb-1">
+          <% if (currUser) { %>
+            Where to next, <%= currUser.name || currUser.username %>?
+          <% } else { %>
+            Plan your next getaway
+          <% } %>
+        </h2>
+        <p class="text-white text-opacity-75 mb-0">
+          Explore destinations, manage saved stays, and pick up right where you left off.
+        </p>
+      </div>
+
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="/listings" class="btn btn-light rounded-pill px-4 fw-semibold text-dark">
+          Browse All Stays
+        </a>
+        <% if (currUser) { %>
+          <a href="/bookings" class="btn btn-outline-light rounded-pill px-4 fw-semibold">
+            My Trips
+          </a>
+          <a href="/wishlist" class="btn btn-outline-light rounded-pill px-4 fw-semibold">
+            Wishlist
+          </a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Quick Search & Category Shortcuts -->
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-5 bg-white">
+  <form action="/listings" method="GET" class="row g-3 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label small fw-bold text-uppercase text-secondary">Destination</label>
+      <input type="text" name="search" class="form-control rounded-3" placeholder="e.g. Goa, Florence, Tokyo, Aspen">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-bold text-uppercase text-secondary">Category</label>
+      <select name="category" class="form-select rounded-3">
+        <option value="All">All Categories</option>
+        <option value="Trending">Trending</option>
+        <option value="Beachfront">Beachfront</option>
+        <option value="Mountains">Mountains</option>
+        <option value="Villas">Villas</option>
+        <option value="Cabins">Cabins</option>
+        <option value="Iconic Cities">Iconic Cities</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-bold text-uppercase text-secondary">Max Price (₹)</label>
+      <input type="number" name="maxPrice" class="form-control rounded-3" placeholder="10000" min="0">
+    </div>
+    <div class="col-md-2 d-grid">
+      <button type="submit" class="btn btn-danger rounded-pill py-2 fw-bold" style="background: linear-gradient(to right, #E61E4D 0%, #E31C5F 50%, #D70466 100%);">
+        Find Stays
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Upcoming Trips Summary (If Signed In) -->
+<% if (currUser && upcomingBookings && upcomingBookings.length > 0) { %>
+  <section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0">Your Recent Trips</h4>
+      <a href="/bookings" class="small text-danger fw-semibold">All Trips →</a>
+    </div>
+    <div class="row row-cols-md-3 row-cols-1 g-3">
+      <% for (let b of upcomingBookings) { %>
+        <div class="col">
+          <div class="card border rounded-4 p-3 h-100 bg-white shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge bg-success rounded-pill text-uppercase"><%= b.status %></span>
+              <span class="small fw-bold text-dark">₹ <%= Number(b.totalPrice).toLocaleString("en-IN") %></span>
+            </div>
+            <h6 class="fw-bold mb-1 text-truncate"><%= b.listing ? b.listing.title : 'Stay' %></h6>
+            <div class="small text-secondary"><%= new Date(b.checkIn).toLocaleDateString() %> – <%= new Date(b.checkOut).toLocaleDateString() %></div>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </section>
+<% } %>
+
+<!-- Recommended Stays -->
+<section class="mb-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0">Recommended For You</h4>
+    <a href="/listings" class="small fw-semibold text-dark text-decoration-underline">See Full Catalog</a>
+  </div>
+  <div class="row row-cols-xl-4 row-cols-lg-3 row-cols-md-2 row-cols-1 g-4">
+    <% for (let listing of featuredListings) { %>
+      <div class="col">
+        <div class="listing-card h-100">
+          <a href="/listings/<%= listing.id %>" class="listing-card-link text-decoration-none">
+            <div class="listing-img-box position-relative overflow-hidden rounded-4">
+              <img
+                src="<%= listing.image && listing.image.url ? listing.image.url : 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=60' %>"
+                class="listing-img w-100"
+                alt="<%= listing.title %>"
+                loading="lazy"
+              >
+              <div class="category-badge-pill position-absolute bottom-0 start-0 m-2 px-2 py-1 bg-dark bg-opacity-75 text-white rounded-pill small">
+                <%= listing.category || 'Trending' %>
+              </div>
+            </div>
+            <div class="listing-info mt-2">
+              <h6 class="fw-bold mb-0 text-dark text-truncate"><%= listing.location %>, <%= listing.country %></h6>
+              <div class="text-muted small text-truncate mt-1"><%= listing.title %></div>
+              <div class="price-container mt-2">
+                <span class="fw-bold text-dark fs-6">₹ <%= Number(listing.price).toLocaleString("en-IN") %></span>
+                <span class="text-secondary small"> / night</span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</section>

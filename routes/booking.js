@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const wrapAsync = require("../utils/wrapAsync.js");
-const { isLoggedIn, validateBooking } = require("../middleware.js");
+const { isLoggedIn } = require("../middleware.js");
 const bookingController = require("../controllers/bookings.js");
 
 // Checkout page for a listing
@@ -10,8 +10,8 @@ router.get("/listings/:id/checkout", isLoggedIn, wrapAsync(bookingController.ren
 // My bookings list
 router.get("/", isLoggedIn, wrapAsync(bookingController.myBookings));
 
-// Process booking submission
-router.post("/", isLoggedIn, validateBooking, wrapAsync(bookingController.createBooking));
+// Reject legacy direct booking bypass
+router.post("/", isLoggedIn, wrapAsync(bookingController.createBooking));
 
 // Booking confirmation page
 router.get("/:id/confirmation", isLoggedIn, wrapAsync(bookingController.showConfirmation));

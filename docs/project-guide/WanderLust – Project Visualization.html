@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WanderLust – Project Visualization</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f6f8;--sf:#fff;--ink:#0e2a3b;--mu:#566b78;--ac:#0b7a75;--ac2:#b9770e;--bd:#d3dee4;--ok:#17803d;--wa:#b9770e;--no:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1820;--sf:#112430;--ink:#e6f0f4;--mu:#93a9b5;--ac:#3cc4bb;--ac2:#f0b44c;--bd:#23404f;--ok:#4cc77a;--wa:#f0b44c;--no:#f2877d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1820;--sf:#112430;--ink:#e6f0f4;--mu:#93a9b5;--ac:#3cc4bb;--ac2:#f0b44c;--bd:#23404f;--ok:#4cc77a;--wa:#f0b44c;--no:#f2877d;color-scheme:dark}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 56px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.15;margin:0 0 .5em}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--sf);z-index:30}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--sf);border-bottom:1px solid var(--bd);display:flex;gap:2px;overflow-x:auto;padding:0 12px}
+nav a{padding:14px 12px;color:var(--mu);text-decoration:none;white-space:nowrap;font-size:14px;font-weight:600}
+nav a:hover,nav a:focus-visible{color:var(--ac);outline:none;box-shadow:inset 0 -2px var(--ac)}
+nav button{margin-left:auto;background:none;border:0;color:var(--mu);cursor:pointer;font-size:18px;padding:0 8px}
+header{max-width:1100px;margin:0 auto;padding:56px 20px 24px}
+h1{font-size:clamp(2.4rem,7vw,4.6rem);font-weight:800;letter-spacing:-.03em}
+header p{max-width:62ch;color:var(--mu);font-size:1.1rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:28px}
+.stat{border-left:4px solid var(--ac);padding:4px 12px}.stat b{display:block;font:800 1.9rem "Bricolage Grotesque",sans-serif}.stat span{color:var(--mu);font-size:13px}
+main{max-width:1100px;margin:0 auto;padding:0 20px 80px}
+section{padding-top:48px}
+h2{font-size:1.9rem;border-bottom:2px solid var(--bd);padding-bottom:.3em}
+h3{font-size:1.15rem;margin-top:1.4em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:16px}
+.card h3{margin-top:0}.card p,.card li{font-size:14.5px;color:var(--mu);margin:.3em 0}.card ul{padding-left:18px;margin:0}
+.role-g{border-top:4px solid var(--ac)}.role-h{border-top:4px solid var(--ac2)}.role-a{border-top:4px solid var(--no)}
+.wrap{overflow-x:auto;border:1px solid var(--bd);border-radius:8px;background:var(--sf)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--bd);vertical-align:top}
+th{background:var(--bg);font-weight:700;white-space:nowrap}
+td:first-child{font-weight:600}
+code{font:12.5px ui-monospace,Menlo,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--bd)}
+.m{font-weight:700;font-family:ui-monospace,monospace;font-size:12px}
+.GET{color:var(--ok)}.POST{color:var(--ac2)}.PUT{color:var(--ac)}.DELETE{color:var(--no)}
+.ok{color:var(--ok);font-weight:700}.wa{color:var(--wa);font-weight:700}.no{color:var(--no);font-weight:700}
+.diagram{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:14px;overflow-x:auto;margin:12px 0}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid currentColor}
+input[type=search]{width:100%;max-width:380px;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--sf);color:var(--ink);font:inherit;margin-bottom:10px}
+details{background:var(--sf);border:1px solid var(--bd);border-radius:8px;margin:8px 0;padding:10px 14px}
+summary{cursor:pointer;font-weight:600}details p{color:var(--mu);margin:.5em 0 0;font-size:14.5px}
+.steps{counter-reset:s;list-style:none;padding:0}.steps li{counter-increment:s;padding:8px 0 8px 44px;position:relative;border-left:2px solid var(--bd);margin-left:14px}
+.steps li::before{content:counter(s);position:absolute;left:-15px;top:8px;width:28px;height:28px;border-radius:50%;background:var(--ac);color:var(--bg);font-weight:800;display:grid;place-items:center;font-size:13px}
+footer{text-align:center;color:var(--mu);font-size:13px;padding:30px}
+</style>
+</head>
+<body>
+<nav id="nav"><a href="#overview">Overview</a><a href="#roles">Roles</a><a href="#arch">Architecture</a><a href="#stack">Tech stack</a><a href="#flows">Workflows</a><a href="#db">Database</a><a href="#routes">Routes</a><a href="#security">Security</a><a href="#test">Testing &amp; ops</a><a href="#status">Status</a><a href="#qa">Interview Q&amp;A</a><button id="th" aria-label="Toggle theme">◐</button></nav>
+<header id="overview">
+<h1>WanderLust</h1>
+<p>A multi-role property rental and booking platform. Guests book and pay in INR through Razorpay Test Mode, hosts publish only after identity verification, and one Super Admin governs the platform. Every rule is enforced on the server and in PostgreSQL.</p>
+<div class="stats" id="stats"></div>
+</header>
+<main>
+<section><h2>Problem and solution</h2>
+<div class="grid">
+<div class="card"><h3>The problem</h3><p>Rental bookings need discovery, host identity checks, availability checks, payment confirmation and moderation. Without server-side checks, platforms risk double-bookings, client-side price tampering, unauthorized listings and exposed ID documents.</p></div>
+<div class="card"><h3>The solution</h3><p>Server-enforced workflows: payment-first booking, approval-gated hosts, private document vault, and database triggers as a second line of defense.</p></div>
+<div class="card"><h3>Objectives</h3><ul><li>Server-side auth with session-fixation protection</li><li>Role isolation by middleware and DB triggers</li><li>Razorpay lifecycle with HMAC and amount checks</li><li>No double-booking of confirmed stays</li><li>Private, magic-byte-validated uploads</li><li>Reversible migrations on shared Neon DB</li></ul></div>
+</div></section>
+
+<section id="roles"><h2>User roles</h2>
+<div class="grid">
+<div class="card role-g"><h3>Guest <span class="pill" style="color:var(--ac)">GUEST</span></h3><ul><li>Search and filter approved stays</li><li>Checkout and pay via Razorpay</li><li>Cancel before check-in</li><li>Reviews, wishlist, messages, notifications</li><li>Profile and avatar</li></ul><p>Entry: <code>/home</code> <code>/listings</code> <code>/bookings</code> <code>/dashboard</code></p></div>
+<div class="card role-h"><h3>Host <span class="pill" style="color:var(--ac2)">HOST</span></h3><ul><li>Submits ID and up to 4 documents</li><li>PENDING, then APPROVED by admin</li><li>Approved: create listings (start PENDING), view bookings and earnings, reply to reviews</li></ul><p>Entry: <code>/host/verification</code> <code>/host/dashboard</code></p></div>
+<div class="card role-a"><h3>Super Admin <span class="pill" style="color:var(--no)">SUPER_ADMIN</span></h3><ul><li>Created only by <code>npm run admin:bootstrap</code></li><li>Approve, reject or suspend hosts</li><li>Switch GUEST and HOST roles</li><li>Delete users and listings</li><li>Auto-approved listings</li></ul><p>Entry: <code>/admin</code></p></div>
+</div>
+<h3>Host verification lifecycle</h3>
+<div class="diagram"><pre class="mermaid">stateDiagram-v2
+direction LR
+[*] --> PENDING: signup as HOST
+PENDING --> Submitted: upload documents
+Submitted --> APPROVED: admin approves
+Submitted --> REJECTED: admin rejects with reason
+Submitted --> SUSPENDED: admin suspends
+REJECTED --> Submitted: resubmit
+APPROVED --> [*]</pre></div>
+<h3>Permission matrix</h3>
+<div class="wrap"><table id="perm"></table></div>
+<h3>How Super Admin is verified</h3>
+<p><code>isSuperAdminUser</code> needs all three: <code>accountStatus === "ACTIVE"</code>, <code>role === "SUPER_ADMIN"</code>, and an email that matches <code>SUPER_ADMIN_EMAIL</code> (lowercased). The admin controller also refuses to change or delete that account, and <code>updateProfile</code> returns 403 if the body contains <code>role</code>, <code>hostStatus</code>, <code>accountStatus</code> or <code>isVerified</code>.</p>
+</section>
+
+<section id="arch"><h2>Architecture</h2>
+<div class="diagram"><pre class="mermaid">flowchart TD
+B[Browser: EJS, Bootstrap 5, script.js, checkout.js] -->|cookie wanderlust_sid| E[Express 5 index.js]
+E --> G[Global middleware: Helmet CSP, rate limit, session, Passport, flash, method-override]
+G --> R[Route middleware: isLoggedIn, isHost, isHostAccount, isOwner, isAdmin, Joi]
+R --> C[Controllers: listings, bookings, payments, admin, host, users, reviews, extra]
+C --> K[In-memory cache 60s]
+C --> M[Sequelize models/db.js: 11 models]
+M -->|parameterized SQL| N[(Neon PostgreSQL: tables, triggers, sessions)]
+C -->|Test Mode SDK| Z[Razorpay API]
+C -->|magic-byte validated| S[Local storage: avatars public, verifications private]
+C -->|render or JSON| B</pre></div>
+<div class="grid">
+<div class="card"><h3>Entry point</h3><p>Validates <code>DB_URL</code> and a 32+ character <code>SESSION_SECRET</code> in production, sets trust proxy, captures <code>rawBody</code> for webhooks, serves <code>/media/:folder/:file</code> for <code>avatars</code> and <code>listings</code> only.</p></div>
+<div class="card"><h3>Middleware</h3><p><code>isLoggedIn</code>, <code>isOwner</code>, <code>isHost</code>, <code>isHostAccount</code>, <code>isAdmin</code>, <code>isReviewAuthor</code> plus Joi validators for listings, reviews and bookings.</p></div>
+<div class="card"><h3>Routes and controllers</h3><p>8 thin routers and 8 controller files. <code>wrapAsync</code> sends rejected promises to one error handler.</p></div>
+<div class="card"><h3>Models and migrations</h3><p><code>models/db.js</code> holds all 11 models; legacy model files re-export it. Six SQL migrations run through <code>migrations/runner.js</code>.</p></div>
+<div class="card"><h3>Views</h3><p>4 ejs-mate layouts: <code>boilerplate</code> (public and guest), <code>auth</code>, <code>host</code> sidebar, <code>admin</code> sidebar.</p></div>
+<div class="card"><h3>Shared travel video</h3><p>One MP4 plus poster on landing, home, listings banner, login and signup. It pauses on reduced motion, small screens, data saver or load error.</p></div>
+</div>
+<h3>Listing discovery and cache</h3>
+<div class="diagram"><pre class="mermaid">sequenceDiagram
+participant G as Guest
+participant E as Express listings controller
+participant C as MemoryCache
+participant D as PostgreSQL
+G->>E: GET /listings?category=&search=&minPrice=
+E->>E: build where status APPROVED plus filters
+E->>C: get listings_ key
+alt hit within 60s
+C-->>E: cached rows
+else miss
+E->>D: Listing.findAll
+D-->>E: rows
+E->>C: set 60s
+end
+E-->>G: render listings index</pre></div>
+<p>Create, update and delete call <code>cache.flushPrefix("listings_")</code>. Search uses <code>iLike</code> across title, location, city, state, address, country and description.</p>
+</section>
+
+<section id="stack"><h2>Tech stack</h2>
+<div class="wrap"><table id="stk"></table></div>
+<h3>Legacy packages still in package.json (unused)</h3>
+<p><code>mongoose</code>, <code>connect-mongo</code>, <code>passport-local-mongoose</code>, <code>stripe</code>, <code>flash</code>. They remain from the earlier MongoDB and Stripe stage; runtime uses Sequelize, <code>connect-pg-simple</code>, <code>razorpay</code> and <code>connect-flash</code>.</p>
+</section>
+
+<section id="flows"><h2>Workflows</h2>
+<h3>1. Signup and login</h3>
+<div class="diagram"><pre class="mermaid">flowchart TD
+A[POST /signup] --> B{Role is ADMIN or SUPER_ADMIN?}
+B -- yes --> B1[403]
+B -- no --> C{Joi valid?}
+C -- no --> C1[400, flash, back to form]
+C -- yes --> D{Reserved or duplicate email or username?}
+D -- yes --> D1[403 or 409]
+D -- no --> E[User.register: bcrypt 12 rounds]
+E --> F[session.regenerate]
+F --> G[req.login]
+G --> H{Role}
+H -- HOST --> I[/host/verification]
+H -- GUEST --> J[/home]</pre></div>
+<p>Login redirects by role: admin to <code>/admin</code>, approved host to <code>/host/dashboard</code>, host without submission to <code>/host/verification</code>, rejected or suspended to <code>/host/verification-status</code>, pending to <code>/host/verification-pending</code>, guest to the saved URL or <code>/home</code>.</p>
+<h3>2. Host verification and moderation</h3>
+<div class="diagram"><pre class="mermaid">flowchart TD
+A[Host opens /host/verification] --> B[Fill legal name, phone, address, ID type, last 4 of ID, 1 to 4 files]
+B --> C[Multer memory, 10 MB each]
+C --> D{Schema and magic bytes valid?}
+D -- no --> D1[Discard uploads, redirect]
+D -- yes --> E[Save to storage/verifications]
+E --> F[Transaction: insert HostVerification PENDING, update User, notify admin]
+F --> G[/host/verification-pending]
+H[Admin at /admin] --> I{Decision}
+I -- approve --> J[hostStatus APPROVED, audit log, notify]
+I -- reject --> K[reason 5+ chars, REJECTED, audit log, notify]
+I -- suspend --> L[SUSPENDED, audit log]</pre></div>
+<h3>3. Listing creation</h3>
+<ol class="steps"><li>Host or admin opens <code>/listings/new</code>; <code>isHost</code> blocks guests and unapproved hosts.</li><li><code>validateListing</code> parses amenities and checks the Joi schema.</li><li>Controller strips client-sent status, reviewer and coordinates; image is a URL or default Unsplash photo.</li><li>Super Admin listings are <code>APPROVED</code>; host listings are <code>PENDING</code> and hidden from the public catalog.</li><li>Trigger <code>trg_enforce_approved_host_for_listings</code> confirms the owner, cache is flushed, redirect to the listing.</li></ol>
+<h3>4. Checkout, payment and webhook</h3>
+<div class="diagram"><pre class="mermaid">flowchart TD
+A[Guest picks dates and guests] --> B[GET /bookings/listings/:id/checkout]
+B --> C{Approved, dates valid, within maxGuests, no CONFIRMED overlap?}
+C -- no --> C1[Flash error and redirect]
+C -- yes --> D[Render checkout: server-computed price]
+D --> E[POST /payments/razorpay/create-order]
+E --> F[Razorpay order in paise; insert Booking PENDING with 30 min expiry and Payment CREATED]
+F --> G[Razorpay modal]
+G -- paid --> H[POST /verify]
+H --> I{HMAC valid, timing-safe?}
+I -- no --> I1[Payment FAILED, 400]
+I -- yes --> J[payments.fetch: order, INR, captured, exact amount]
+J --> K[Locked transaction: recheck overlap, idempotency]
+K --> L[Booking CONFIRMED and PAID, Payment CAPTURED, notify host]
+G -- closed --> M[POST /cancel: CANCELLED]
+G -- failed --> N[POST /fail: FAILED]
+W[Razorpay webhook] --> W1{Secret set and signature valid?}
+W1 -- no --> W2[503 or 400]
+W1 -- yes --> W3{eventId already stored?}
+W3 -- yes --> W4[200 duplicate true]
+W3 -- no --> W5[Store event, then confirm or fail]</pre></div>
+<p>Direct <code>POST /bookings</code> always returns 400. If two guests race for the same dates, the locked transaction plus trigger <code>trg_prevent_overlapping_confirmed_bookings</code> rejects the second: it is marked FAILED, flagged for refund, and returns 409.</p>
+<h3>5. Cancellation</h3>
+<div class="diagram"><pre class="mermaid">flowchart TD
+A[POST /bookings/:id/cancel] --> B{Own booking or admin?}
+B -- no --> B1[404 or 403]
+B -- yes --> C{Status CONFIRMED or PENDING?}
+C -- no --> C1[Error]
+C -- yes --> D{Check-in after today UTC?}
+D -- no --> D1[Error: too late]
+D -- yes --> E{Paid?}
+E -- yes --> F[CANCELLED, paymentStatus REFUNDED, refundAmount = total. Razorpay refund API is not called]
+E -- no --> G[CANCELLED, refund 0]
+F --> H[Notify host]
+G --> H</pre></div>
+<h3>6. Admin governance</h3>
+<p>The dashboard loads KPIs (gross revenue from captured payments, users, hosts, pending verifications, listings, bookings), 8 recent bookings, 20 users, 40 location-filtered listings and 25 verifications. Actions: approve, reject, suspend, change role (GUEST or HOST only), delete user (never self or a Super Admin), delete listing.</p>
+</section>
+
+<section id="db"><h2>Database design</h2>
+<p>Neon PostgreSQL through Sequelize with UUID keys. The <code>public</code> schema is shared with unrelated tables, so only additive reversible migrations are used.</p>
+<div class="diagram"><pre class="mermaid">erDiagram
+Users ||--o{ Listings : owns
+Users ||--o{ Bookings : books
+Users ||--o{ Reviews : writes
+Users ||--o{ Payments : pays
+Users ||--o{ HostVerifications : submits
+Users ||--o{ AdminAuditLogs : logs
+Users ||--o{ Notifications : receives
+Users ||--o{ Messages : sends
+Users ||--o{ Wishlists : saves
+Listings ||--o{ Reviews : has
+Listings ||--o{ Bookings : reserved
+Listings ||--o{ Messages : about
+Listings ||--o{ Wishlists : saved
+Bookings ||--o| Payments : paid_via</pre></div>
+<div class="wrap"><table id="tbl"></table></div>
+<h3>Triggers</h3>
+<div class="grid">
+<div class="card"><h3>trg_enforce_approved_host_for_listings</h3><p>Migration 003. Before insert or update on Listings, the owner must be an active APPROVED host or SUPER_ADMIN.</p></div>
+<div class="card"><h3>trg_prevent_overlapping_confirmed_bookings</h3><p>Migration 006. When a booking becomes CONFIRMED, checkOut must be after checkIn and no other CONFIRMED row may overlap. Pending checkouts do not block anyone.</p></div>
+</div>
+<h3>Migrations</h3>
+<div class="wrap"><table id="mig"></table></div>
+</section>
+
+<section id="routes"><h2>Routes and API</h2>
+<p>Pages are server-rendered EJS. JSON is returned by <code>/health</code>, Razorpay callbacks, webhooks and requests that accept JSON. <code>PUT</code> and <code>DELETE</code> come from forms via <code>_method</code>.</p>
+<p><span class="pill">Public</span> <span class="pill">Login</span> <span class="pill">Host account</span> <span class="pill">Approved host / owner</span> <span class="pill">Super Admin</span> <span class="pill">HMAC</span></p>
+<input type="search" id="rq" placeholder="Filter routes, e.g. payments, admin, POST">
+<div class="wrap"><table id="rt"></table></div>
+</section>
+
+<section id="security"><h2>Security architecture</h2>
+<div class="grid" id="sec"></div>
+<h3>Known gaps</h3>
+<div class="wrap"><table id="gaps"></table></div>
+</section>
+
+<section id="test"><h2>Testing, CI and deployment</h2>
+<div class="grid">
+<div class="card"><h3>Offline unit tests</h3><p><code>npm test</code> runs 28 tests with <code>node --test</code>, no DB or Razorpay needed.</p><ul><li>app: cache and Joi schemas</li><li>phase1.auth: escalation, RBAC, magic bytes</li><li>phase3.avatar: avatar rules, path traversal</li><li>phase5.razorpay: live keys blocked, HMAC, 8 payment edge cases</li></ul></div>
+<div class="card"><h3>Live integration tests</h3><p>Need Neon and test keys; run with <code>node --test tests/phaseN.integration.js</code>.</p><ul><li>phase1: signup, host verification</li><li>phase2: layouts, role isolation</li><li>phase3: avatar lifecycle</li><li>phase5: full Razorpay flow, overlap trigger, geocode 404</li></ul></div>
+<div class="card"><h3>GitHub Actions</h3><p>On push and PR to main or master: Postgres 15 service, Node 18, 20 and 22 matrix, <code>npm ci</code> then <code>npm test</code>.</p></div>
+<div class="card"><h3>Health and shutdown</h3><p><code>GET /health</code> checks the database and returns uptime. SIGTERM and SIGINT close the server and Sequelize cleanly.</p></div>
+</div>
+<h3>npm scripts</h3>
+<div class="wrap"><table id="npm"></table></div>
+<h3>Environment variables</h3>
+<div class="wrap"><table id="env"></table></div>
+<p>Never run <code>sequelize.sync({ force: true })</code>, <code>DROP TABLE</code> or <code>TRUNCATE</code>. Run <code>npm run backup</code> before schema changes.</p>
+<h3>Folder map</h3>
+<div class="wrap"><table id="fold"></table></div>
+</section>
+
+<section id="status"><h2>Implementation status</h2>
+<div class="wrap"><table id="stat"></table></div>
+<h3>Future scope</h3>
+<ol class="steps"><li>Add nodemailer for reset links, booking confirmations and host notices.</li><li>Add admin approve and reject routes and UI for PENDING listings.</li><li>Call <code>rzp.payments.refund</code> on cancellation of captured payments.</li><li>Add CSRF middleware and Multer listing galleries with S3 or Cloudinary drivers.</li><li>Audit user and listing deletions; add a sweep for expired PENDING bookings.</li></ol>
+</section>
+
+<section id="qa"><h2>Pitch and interview Q&amp;A</h2>
+<div class="card"><h3>30-second pitch</h3><p>WanderLust is a Node.js, Express 5, EJS and Neon PostgreSQL rental platform. Guests search verified stays, book with two-layer double-booking prevention, and pay in INR through Razorpay Test Mode with server-side HMAC verification. Hosts submit ID documents kept in private storage and can list only after Super Admin approval.</p></div>
+<h3>Walkthroughs</h3>
+<div class="grid">
+<div class="card"><h3>Rahul books a stay</h3><ul><li>Reserve on a listing, log in if needed</li><li>Server checks dates, capacity, overlaps</li><li>create-order makes a PENDING booking and Razorpay order</li><li>Pays in modal; verify checks HMAC, currency and amount</li><li>Booking CONFIRMED, host notified, invoice available</li></ul></div>
+<div class="card"><h3>Priya becomes a host</h3><ul><li>Signs up as HOST; status PENDING</li><li>Uploads documents; only the last 4 ID digits stored</li><li>Admin streams documents and approves</li><li>One transaction updates user, verification, audit log, notification</li><li>She can now publish listings</li></ul></div>
+</div>
+<div id="qas"></div>
+</section>
+</main>
+<footer>Built from the WanderLust documentation set (files 01 to 08 and 10 to 13 plus README). File 09 was not included in the upload.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const fmt=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/^Yes$/,'<span class="ok">Yes</span>').replace(/^No$/,'<span class="no">No</span>');
+function tbl(id,h,rows){$(id).innerHTML="<thead><tr>"+h.map(x=>"<th>"+x+"</th>").join("")+"</tr></thead><tbody>"+rows.map(r=>"<tr>"+r.map(c=>"<td>"+fmt(c)+"</td>").join("")+"</tr>").join("")+"</tbody>";}
+$("stats").innerHTML=[["3","roles"],["11","Sequelize models"],["6","migrations"],["2","DB triggers"],["4","EJS layouts"],["8","routers"],["28","offline tests"],["INR","Test Mode only"]].map(s=>`<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
+
+tbl("perm",["Action","Anon","Guest","Host not approved","Host approved","Super Admin"],[
+["Browse `/`, `/listings`, approved listing","Yes","Yes","Yes","Yes","Yes"],
+["View unapproved listing","No (404)","No (404)","Owner","Owner","Yes"],
+["Profile, avatar","No (401)","Yes","Yes","Yes","Yes"],
+["`/dashboard`","No","Trips","To verification","To `/host/dashboard`","To `/admin`"],
+["Checkout, pay, own bookings, invoice","No","Yes","Yes","Yes","Yes (all)"],
+["Cancel booking before check-in","No","Own","Own","Own","Any"],
+["Direct `POST /bookings`","No","No (400)","No (400)","No (400)","No (400)"],
+["Create listing","No","No (403)","No","Yes (PENDING)","Yes (APPROVED)"],
+["Edit or delete listing","No","No","No","Own","Any"],
+["Review, delete own review","No","Yes","Yes","Yes","Yes (any delete)"],
+["Reply to review","No","No","Owner only","Own listing","Any"],
+["`/host/verification*`","No","No (403)","Yes","To dashboard","Yes"],
+["Stream verification document","No","No","Own","Own","All"],
+["`/host/dashboard`, `/host/listings`, `/host/bookings`","No","No","No","Yes","Yes"],
+["Wishlist, messages, notifications","No","Yes","Yes","Yes","Yes"],
+["`/admin/*`","No","No","No","No","Yes"]]);
+
+tbl("stk",["Package","Version","Purpose"],[
+["Node.js, CommonJS","18, 20, 22 in CI","Runtime"],["express","^5.2.1","Server, routing, middleware"],["ejs + ejs-mate","^4.0.1 / ^4.0.0","Server templates and 4 layouts"],
+["Bootstrap, Font Awesome","5.3.3 / 6.6.0 (CDN)","Grid, offcanvas, icons"],["pg","^8.23.1","PostgreSQL driver"],["sequelize","^6.37.8","ORM, transactions, JSONB"],
+["connect-pg-simple","^10.0.0","Sessions in `session` table"],["passport + passport-local","^0.7.0 / ^1.0.0","Email login, serialize `user.id`"],
+["bcryptjs","^3.0.3","12-round password hashing"],["express-session","^1.19.0","`wanderlust_sid` cookie, 7 days"],["connect-flash","^0.1.1","One-time banners"],
+["helmet","^8.3.0","CSP and security headers"],["express-rate-limit","^8.7.1","60 requests per 15 min on auth and payments"],
+["joi","^18.1.1","Schemas in `schema.js`"],["razorpay","^2.9.8","`orders.create`, `payments.fetch`"],
+["multer","^2.4.0","Memory uploads: avatar 5 MB, documents 4 x 10 MB"],["method-override","^3.0.0","PUT and DELETE from forms"],["dotenv","^18.0.7","Load `.env` outside production"]]);
+
+tbl("tbl",["Table","Key columns and rules"],[
+["Users","`role` (GUEST, HOST, SUPER_ADMIN), `hostStatus` (NONE, PENDING, APPROVED, REJECTED, SUSPENDED), `accountStatus`, unique email plus lowercase index, bcrypt `password`, avatar fields, reset token hash and expiry, `lastLoginAt`"],
+["Listings","`title`, `price`, `cleaningFee`, `serviceFee`, `image` JSONB, address fields, `category`, `amenities`, `maxGuests`, `ownerId`, `status` (default PENDING), moderation fields, dormant lat/lng"],
+["Reviews","`rating` 1 to 5, `comment`, `authorId` (SET NULL), `listingId`, `hostReply` JSONB"],
+["Bookings","dates, nights, guests, price breakdown in INR, `status`, `paymentStatus`, `transactionId`, guest details, `refundAmount`, `cancelledAt`, `expiresAt`"],
+["Payments","1:1 with booking, `amount`, `status`, Razorpay order, payment and signature, `invoiceNumber` (INV-YYYY-XXXXXX), partial unique indexes"],
+["PaymentWebhookEvents","Unique `eventId`, type, order and payment ids, `payload`, `processedAt`"],
+["Notifications","`recipientId`, `senderId`, `type`, `title`, `message`, `link`, `read`"],
+["Messages","`listingId`, `senderId`, `receiverId`, `text`, `read`"],
+["Wishlists","`userId`, `listingId`"],
+["HostVerifications","legal and business name, phone, address, `idType`, `idNumberLast4`, `documents` JSONB, `status`, `rejectionReason`, `reviewedBy`, `resubmissionCount`"],
+["AdminAuditLogs","`adminId` (RESTRICT), `action`, `targetType`, `targetId`, `reason`, `metadata`"],
+["session, wanderlust_migrations","Infrastructure: sessions and applied migration names"]]);
+tbl("mig",["File","Summary"],[
+["001_phase1_users_auth_hardening","Auth, avatar and reset columns; CHECK constraints; lowercase email index"],["002_phase1_host_verifications","HostVerifications table and indexes"],
+["003_phase1_listings_approval_and_db_guard","Moderation columns, default PENDING, owner trigger"],["004_phase1_admin_audit_logs","AdminAuditLogs table"],
+["005_phase4_listing_coordinates","Address and coordinate columns (later unused)"],["006_phase5_razorpay_and_booking_safety","Razorpay columns, webhook events, nullable transactionId, overlap trigger"]]);
+
+const R=[
+["GET","/","Public","Landing page with featured stays"],["GET","/home","Public","Discovery home, recent bookings if logged in"],["GET","/health","Public","JSON server and DB health"],["GET","/media/:folder/:filename","Public","Only `avatars` and `listings`"],
+["GET","/signup","Public","Registration form"],["POST","/signup","Public","Validate, register, regenerate session"],["GET","/login","Public","Login form"],["POST","/login","Public","Authenticate by email, role redirect"],["GET/POST","/logout","Public","Logout and destroy session"],
+["GET/POST","/forgot-password","Public","Create hashed token, 30 min expiry"],["GET/POST","/reset-password/:token","Public","Verify token, set new password"],
+["GET/POST","/profile","Login","View and update profile"],["POST/DELETE","/profile/avatar","Login","Upload or remove avatar"],["GET","/dashboard","Login","Role router"],
+["GET","/listings","Public","Approved catalog with filters, cached"],["GET","/listings/new","Approved host","New listing form"],["POST","/listings","Approved host","Create listing"],["GET","/listings/:id","Public","Details, reviews, rating"],
+["GET","/listings/:id/edit","Owner","Edit form"],["PUT","/listings/:id","Owner","Update listing"],["DELETE","/listings/:id","Owner","Delete listing"],
+["POST","/listings/:id/reviews","Login","Create review, notify owner"],["POST","/listings/:id/reviews/:reviewId/reply","Login (owner in controller)","Host reply"],["DELETE","/listings/:id/reviews/:reviewId","Author or admin","Delete review"],
+["GET","/bookings/listings/:id/checkout","Login","Validate and render checkout"],["GET","/bookings","Login","My trips"],["POST","/bookings","Login","Disabled, always 400"],["GET","/bookings/:id/confirmation","Login","Guest, host or admin"],["POST","/bookings/:id/cancel","Login","Cancel before check-in"],
+["POST","/payments/razorpay/create-order","Login","Create order, PENDING booking and payment"],["POST","/payments/razorpay/verify","Login","HMAC, fetch, confirm"],["POST","/payments/razorpay/fail","Login","Record failure"],["POST","/payments/razorpay/cancel","Login","Record dismissal"],
+["POST","/payments/razorpay/webhook","HMAC","Idempotent event handling"],["GET","/payments/invoices/:id","Login","Printable invoice, guest or admin"],
+["GET","/host/dashboard","Approved host","KPIs, properties, bookings"],["GET","/host/listings","Approved host","Own listings"],["GET","/host/bookings","Approved host","Received reservations"],
+["GET/POST","/host/verification","Host account","Verification form and submit"],["GET","/host/verification-pending","Host account","Pending page"],["GET","/host/verification-status","Host account","Rejection or suspension info"],
+["GET","/host/verification/documents/:verificationId/:docIndex","Login (owner or admin)","Private document stream"],
+["GET","/admin","Super Admin","Console"],["POST","/admin/hosts/:userId/approve","Super Admin","Approve host"],["POST","/admin/hosts/:userId/reject","Super Admin","Reject with reason"],["POST","/admin/hosts/:userId/suspend","Super Admin","Suspend host"],
+["POST","/admin/users/:userId/role","Super Admin","GUEST or HOST only"],["POST","/admin/users/:userId/delete","Super Admin","Delete non-admin user"],["POST","/admin/listings/:listingId/delete","Super Admin","Delete listing"],
+["GET","/wishlist","Login","Saved stays"],["POST","/wishlist/:id","Login","Toggle saved"],["GET","/messages[/:listingId]","Login","Inbox or thread"],["POST","/messages","Login","Send message"],["GET","/notifications","Login","List and mark read"]];
+function drawRoutes(q){q=(q||"").toLowerCase();$("rt").innerHTML="<thead><tr><th>Method</th><th>Path</th><th>Access</th><th>Purpose</th></tr></thead><tbody>"+R.filter(r=>r.join(" ").toLowerCase().includes(q)).map(r=>`<tr><td class="m ${r[0].split("/")[0]}">${r[0]}</td><td><code>${esc(r[1])}</code></td><td>${esc(r[2])}</td><td>${fmt(r[3])}</td></tr>`).join("")+"</tbody>";}
+drawRoutes();$("rq").oninput=e=>drawRoutes(e.target.value);
+
+const S=[["Passwords","bcryptjs, 12 rounds; reset hashes and passwords excluded when deserializing users."],
+["Sessions","PostgreSQL store, `httpOnly`, `sameSite: lax`, `secure` in production, 7 days; session regenerated on login and signup; redirect URLs restricted to safe relative paths."],
+["Privilege escalation","Signup accepts only GUEST or HOST; profile update blocks role fields; Super Admin needs role, active status and exact email."],
+["Database defenses","CHECK constraints on role and statuses, case-insensitive unique email, listing-owner trigger, overlap trigger."],
+["Rate limits and headers","60 requests per 15 min on auth and two payment routes; Helmet CSP allows CDNs, fonts, image hosts and Razorpay only."],
+["Uploads","Magic-byte checks for JPG, PNG, WebP and PDF; path traversal blocked; `verifications` never served statically; private streaming with `no-store`."],
+["Payments","Only `rzp_test_` keys; timing-safe HMAC for checkout and webhook; amount, currency and order checked against Razorpay; unique webhook event ids."],
+["Injection and XSS","Parameterized Sequelize queries; escaped EJS output."]];
+$("sec").innerHTML=S.map(s=>`<div class="card"><h3>${s[0]}</h3><p>${fmt(s[1])}</p></div>`).join("");
+tbl("gaps",["Gap","Risk","State"],[["No CSRF tokens","Medium","Relies on `sameSite: lax` only"],["No email for password reset","Medium","Token stored hashed, never sent"],["No Razorpay refund call","Medium","Refunds are DB markers; issue them in the dashboard"],["No CAPTCHA or lockout","Low","Only rate limiting"],["Admin deletes not audited","Low","`deleteUser` and `deleteListing` write no log rows"]]);
+
+tbl("npm",["Script","Does"],[["`npm start`","Run `node index.js`"],["`npm run dev`","Run with `--watch`"],["`npm test`","28 offline unit tests"],["`npm run migrate`","Apply pending migrations"],["`npm run migrate:down`","Roll back latest migration"],["`npm run backup`","JSON snapshot to `backups/`"],["`npm run admin:bootstrap`","Create or verify Super Admin"],["`npm run seed`","Run `migrateUp()` only; no demo data"]]);
+tbl("env",["Variable","Required","Purpose"],[["`DB_URL`","Yes","Neon connection URI"],["`SESSION_SECRET`","Yes (32+ chars in production)","Session signing"],["`SUPER_ADMIN_EMAIL`","Yes","The one admin email"],["`SUPER_ADMIN_INITIAL_PASSWORD`","Optional","Non-interactive bootstrap"],["`RAZORPAY_KEY_ID`","For payments","Must start with `rzp_test_`"],["`RAZORPAY_KEY_SECRET`","For payments","SDK auth and HMAC"],["`RAZORPAY_WEBHOOK_SECRET`","Recommended","Webhook signatures (503 if unset)"],["`STORAGE_DRIVER`","Optional","Defaults to `local`"],["`NODE_ENV`","Optional","development, production or test"],["`PORT`","Optional","Defaults to 8080"]]);
+tbl("fold",["Path","Contents"],[["`index.js`, `middleware.js`, `schema.js`","Server boot, guards, Joi schemas"],["`controllers/`","admin, bookings, extra, host, listings, payments, reviews, users"],["`routes/`","admin, booking, extra, host, listing, payment, review, user"],["`models/`","`db.js` plus re-export wrappers"],["`migrations/`","`runner.js` and 001 to 006"],["`views/`","layouts, includes, pages, listings, bookings, users, host, admin, extra"],["`public/`","`css/styles.css`, `js/checkout.js`, `js/script.js`, travel video and poster"],["`utils/`","cache, ExpressError, objectStorage, razorpayClient, wrapAsync"],["`storage/`","`avatars/` public, `verifications/` private (gitignored)"],["`scripts/`","backupTables, bootstrapAdmin"],["`tests/`","4 unit and 4 integration files"],["`.github/workflows/ci.yml`","CI pipeline"]]);
+
+tbl("stat",["Area","Status","Note"],[["Role isolation, 4 layouts, travel video","Implemented","Shared on landing, home, listings, login, signup"],["Host verification and private streaming","Implemented","Never served statically"],["Razorpay order, verify, webhook, invoice","Implemented","Live keys blocked"],["Double-booking guard","Implemented","App check plus trigger"],["Unit tests and CI","Implemented","28 offline tests"],["Email and password-reset delivery","Not implemented","No SMTP library"],["Razorpay refund API","Not implemented","Status change only"],["Admin listing approval","Incomplete","Only deletion in admin UI"],["Listing photo upload","Not implemented","URL or Unsplash default"],["Maps and geocoding","Removed","No `/api/geocode/*`"],["CSRF, email verification, expiry sweep, websockets, multi-currency billing, Docker files","Not implemented","Currency switcher is display only"]].map(r=>[r[0],r[1].startsWith("Impl")?"Yes":r[1],r[2]]));
+document.querySelectorAll("#stat tbody tr").forEach(tr=>{const c=tr.children[1],t=c.textContent;c.innerHTML=`<span class="${t=="Yes"?"ok":t=="Incomplete"||t=="Removed"?"wa":"no"}">${t=="Yes"?"Implemented":t}</span>`});
+
+const Q=[["Why EJS instead of a React SPA?","Authentication cookies, role redirects and HTML rendering stay in one Express process, with no duplicate validation or routing."],
+["How are session fixation and timing attacks handled?","The session is regenerated before login and signup. Passwords use bcrypt compare; payment signatures use `crypto.timingSafeEqual`."],
+["Difference between isHost and isHostAccount?","`isHost` needs an approved host or Super Admin. `isHostAccount` accepts any active HOST so unapproved hosts can reach verification pages."],
+["Why PostgreSQL and Sequelize over MongoDB?","Bookings, payments and verifications need foreign keys, ACID transactions, row locks, partial unique indexes and triggers."],
+["Why never sync with force or alter?","The shared Neon schema holds another app’s tables. Only additive, reversible, tracked migrations are safe."],
+["Why verify with HMAC and payments.fetch?","HMAC proves the order and payment ids were not forged. The fetch confirms with Razorpay the currency, status and exact paid amount."],
+["Two guests pay for the same dates at once?","Both can hold PENDING bookings. The locked confirm step rechecks overlap and the DB trigger raises an error; the second booking becomes FAILED and returns 409."],
+["Are refunds automatic?","No. Cancellation marks REFUNDED in the database; the Razorpay refund API is not called yet."],
+["How are fake file types stopped?","Magic bytes are read from the in-memory buffer (JPEG, PNG, WebP, PDF) instead of trusting the client MIME type."],
+["How are ID documents kept private?","Stored in `storage/verifications/`, excluded from `/media`, and streamed only to the owner or Super Admin with `Cache-Control: private, no-store`."],
+["How do webhooks stay idempotent?","The raw body is signed and verified, and a unique `eventId` in PaymentWebhookEvents returns `duplicate: true` on replays."],
+["Why are mongoose and stripe in package.json?","They are leftovers from the earlier MongoDB and Stripe stage and are not used at runtime."],
+["How is the video kept fast on mobile?","It uses `preload=metadata` with a poster, and script.js swaps to the poster for small screens, reduced motion, data saver or errors."],
+["What happened to maps?","Leaflet and geocoding routes were removed on purpose; old coordinate columns stay dormant."],
+["How is the project tested?","28 offline unit tests in CI across Node 18, 20 and 22, plus 4 live integration suites run manually."]];
+$("qas").innerHTML=Q.map(q=>`<details><summary>${esc(q[0])}</summary><p>${fmt(q[1])}</p></details>`).join("");
+
+const th=$("th");th.onclick=()=>{const d=matchMedia("(prefers-color-scheme:dark)").matches,cur=document.documentElement.dataset.theme||(d?"dark":"light");document.documentElement.dataset.theme=cur=="dark"?"light":"dark";init()};
+function init(){const dk=(document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"))=="dark";mermaid.initialize({startOnLoad:false,theme:dk?"dark":"neutral",securityLevel:"loose"})}
+init();
+document.querySelectorAll("pre.mermaid").forEach(p=>p.dataset.src=p.textContent);
+mermaid.run({querySelector:"pre.mermaid"}).catch(()=>{});
+</script>
+
+<!--claude-mermaid-runtime-begin:3847-->
+<style>.mermaid-diagram{margin-block:4px}.mermaid-diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}</style>
+<script src="/_runtime/mermaid-11.16.1.min.js"></script>
+<script>(function(){
+var CFG={"palettes":{"light":{"surface":"#f4efe4","text":"#42392e","line":"#8a7f6d","border":"#7a6c52","bg":"#fffdf8"},"dark":{"surface":"#262b34","text":"#f2f3f5","line":"#a8adb8","border":"#9aa4b8","bg":"#1f232b"}}};
+if(typeof mermaid==='undefined')return;
+var pres=Array.prototype.slice.call(document.querySelectorAll('pre.mermaid')).filter(function(p){if(p.hasAttribute('data-claude-mermaid-claimed'))return false;p.setAttribute('data-claude-mermaid-claimed','1');return true;});
+if(!pres.length)return;
+var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+var root=document.documentElement;
+function source(el){
+var out='';
+for(var n=el.firstChild;n;n=n.nextSibling){
+if(n.nodeType===3)out+=n.data;
+else if(n.nodeName==='BR')out+='<br>';
+else if(n.nodeType===1)out+=(out.slice(-1)==='<'&&n.textContent[0]==='>'?'<'+n.localName+'>':'')+source(n);
+}
+return out;
+}
+var items=pres.map(function(pre){
+var mount=document.createElement('div');mount.className='mermaid-diagram';
+return {pre:pre,mount:mount,src:source(pre),text:pre.textContent};
+});
+var seq=0;
+var renderGen=0;
+var lastKey='';
+function pageBg(fallback){
+var els=[document.body,document.documentElement];
+for(var i=0;i<els.length;i++){
+var c=els[i]&&getComputedStyle(els[i]).backgroundColor;
+if(c&&c!=='transparent'&&c!=='rgba(0, 0, 0, 0)')return c;
+}
+return fallback;
+}
+function render(){
+var theme=root.getAttribute('data-theme');
+var dark=theme==='dark'||(!!(mq&&mq.matches)&&theme!=='light');
+var pal=dark?CFG.palettes.dark:CFG.palettes.light;
+var bg=pageBg(pal.bg);
+var key=(dark?'d':'l')+'|'+bg;
+if(key===lastKey)return;
+lastKey=key;
+var gen=++renderGen;
+var font=getComputedStyle(document.body).fontFamily||'sans-serif';
+var nat={useMaxWidth:false};
+mermaid.initialize({
+startOnLoad:false,securityLevel:'strict',theme:'base',
+flowchart:nat,sequence:nat,er:nat,state:nat,class:nat,pie:nat,
+gantt:nat,journey:nat,timeline:nat,gitGraph:nat,mindmap:nat,xyChart:nat,
+quadrantChart:nat,sankey:nat,c4:nat,requirement:nat,block:nat,
+packet:nat,kanban:nat,architecture:nat,radar:nat,
+themeVariables:{background:bg,mainBkg:pal.surface,primaryColor:pal.surface,
+primaryTextColor:pal.text,lineColor:pal.line,primaryBorderColor:pal.border,
+nodeBorder:pal.border,clusterBorder:pal.border,edgeLabelBackground:bg,
+clusterBkg:'rgba(127,127,127,0.07)',titleColor:pal.text,
+darkMode:dark,rowOdd:bg,rowEven:'rgba(127,127,127,0.07)',
+attributeBackgroundColorOdd:bg,attributeBackgroundColorEven:'rgba(127,127,127,0.07)',
+fontSize:'16px',fontFamily:font},
+themeCSS:'.node rect, .node circle, .node polygon, .node path, .cluster rect { stroke-width: 2px; }'
+});
+items.forEach(function(it){
+var id='claude-mermaid-'+seq++;
+mermaid.render(id,it.src).catch(function(e){
+if(it.src===it.text)throw e;
+return mermaid.render(id,it.text);
+}).then(function(r){
+if(gen!==renderGen)return;
+var prev=it.pre.previousElementSibling;
+if(prev&&prev.className==='mermaid-diagram'&&prev!==it.mount)return;
+it.mount.innerHTML=r.svg;
+if(!it.mount.parentNode)it.pre.parentNode.insertBefore(it.mount,it.pre);
+it.pre.style.display='none';
+},function(){
+var scratch=document.getElementById(id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+scratch=document.getElementById('d'+id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+if(gen!==renderGen)return;
+if(it.mount.parentNode)it.mount.parentNode.removeChild(it.mount);
+it.pre.style.display='';
+});
+});
+}
+render();
+if(mq&&mq.addEventListener)mq.addEventListener('change',render);
+if(typeof MutationObserver!=='undefined')new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-theme']});
+})();</script>
+<!--claude-mermaid-runtime-end-->
+</body>
+</html>

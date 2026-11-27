@@ -1,90 +1,59 @@
-<% layout('layouts/boilerplate') %>
+<% layout('layouts/auth') %>
 
-<div class="container my-5">
-  <div class="row justify-content-center">
-    <div class="col-lg-5 col-md-7 col-sm-10">
-      
-      <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white">
-        
-        <div class="text-center mb-4">
-          <i class="fa-solid fa-compass text-danger fs-1 mb-2"></i>
-          <h3 class="fw-bold">Welcome to WanderLust</h3>
-          <p class="text-secondary small">Log in to manage bookings, host homes, or plan your next stay.</p>
-        </div>
-
-        <!-- Quick Demo Credentials Helper for instant testing -->
-        <div class="alert alert-light border rounded-3 p-3 mb-4 small text-secondary">
-          <div class="fw-bold text-dark mb-1"><i class="fa-solid fa-wand-magic-sparkles text-warning me-1"></i> Quick Test Logins:</div>
-          <div class="d-flex flex-wrap gap-1 mt-2">
-            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0 px-2 small demo-fill-btn" data-user="admin" data-pass="admin123">
-              Admin (admin)
-            </button>
-            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0 px-2 small demo-fill-btn" data-user="host_john" data-pass="password123">
-              Host (host_john)
-            </button>
-            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0 px-2 small demo-fill-btn" data-user="guest_sarah" data-pass="password123">
-              Guest (guest_sarah)
-            </button>
-          </div>
-        </div>
-
-        <form action="/login" method="POST" class="needs-validation" novalidate id="loginForm">
-          
-          <!-- Username -->
-          <div class="mb-3">
-            <label for="username" class="form-label fw-semibold small text-uppercase text-secondary">Username</label>
-            <input 
-              type="text" 
-              class="form-control rounded-3 py-2" 
-              id="username" 
-              name="username" 
-              placeholder="Enter your username" 
-              required
-            >
-            <div class="invalid-feedback">Please enter your username.</div>
-          </div>
-
-          <!-- Password -->
-          <div class="mb-4">
-            <label for="password" class="form-label fw-semibold small text-uppercase text-secondary">Password</label>
-            <input 
-              type="password" 
-              class="form-control rounded-3 py-2" 
-              id="password" 
-              name="password" 
-              placeholder="Enter your password" 
-              required
-            >
-            <div class="invalid-feedback">Please enter your password.</div>
-          </div>
-
-          <!-- Submit Button -->
-          <div class="d-grid mb-3">
-            <button type="submit" class="btn btn-danger py-3 rounded-pill fw-bold fs-6 shadow-sm" style="background: linear-gradient(to right, #E61E4D 0%, #E31C5F 50%, #D70466 100%);">
-              Continue
-            </button>
-          </div>
-
-        </form>
-
-        <div class="text-center pt-3 border-top">
-          <small class="text-secondary">
-            Don't have an account? <a href="/signup" class="fw-bold text-dark text-decoration-underline">Sign up</a>
-          </small>
-        </div>
-
+<div class="row justify-content-center my-4">
+  <div class="col-lg-5 col-md-7 col-sm-10">
+    <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 auth-solid-card">
+      <div class="text-center mb-4">
+        <i class="fa-solid fa-compass text-danger fs-1 mb-2"></i>
+        <h3 class="fw-bold">Welcome to WanderLust</h3>
+        <p class="text-secondary small">Sign in with your email address to access your account.</p>
       </div>
 
+      <form action="/login" method="POST" class="needs-validation" novalidate id="loginForm">
+        <div class="mb-3">
+          <label for="email" class="form-label fw-semibold small text-uppercase text-secondary">Email Address</label>
+          <input
+            type="email"
+            class="form-control rounded-3 py-2"
+            id="email"
+            name="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+            required
+          >
+          <div class="invalid-feedback">Please enter a valid email address.</div>
+        </div>
+
+        <div class="mb-2">
+          <label for="password" class="form-label fw-semibold small text-uppercase text-secondary">Password</label>
+          <input
+            type="password"
+            class="form-control rounded-3 py-2"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          >
+          <div class="invalid-feedback">Please enter your password.</div>
+        </div>
+
+        <div class="text-end mb-4">
+          <a href="/forgot-password" class="small text-secondary text-decoration-underline">Forgot password?</a>
+        </div>
+
+        <div class="d-grid mb-3">
+          <button type="submit" class="btn btn-danger py-3 rounded-pill fw-bold fs-6 shadow-sm" style="background: linear-gradient(to right, #E61E4D 0%, #E31C5F 50%, #D70466 100%);">
+            Continue
+          </button>
+        </div>
+      </form>
+
+      <div class="text-center pt-3 border-top">
+        <small class="text-secondary">
+          Don't have an account? <a href="/signup" class="fw-bold text-dark text-decoration-underline">Sign up</a>
+        </small>
+      </div>
     </div>
   </div>
 </div>
-
-<script>
-  // Fill quick demo credentials on click
-  document.querySelectorAll('.demo-fill-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.getElementById('username').value = btn.dataset.user;
-      document.getElementById('password').value = btn.dataset.pass;
-    });
-  });
-</script>

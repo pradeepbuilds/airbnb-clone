@@ -1,4 +1,5 @@
 const { Review, Listing, Notification } = require("../models/db.js");
+const { isSuperAdminUser } = require("../middleware.js");
 
 module.exports.createReview = async (req, res) => {
     const listing = await Listing.findByPk(req.params.id);
@@ -41,7 +42,7 @@ module.exports.replyReview = async (req, res) => {
 
     // Only host/owner can reply
     const isOwner = listing.ownerId && listing.ownerId.equals(req.user.id);
-    if (!isOwner && req.user.role !== "admin") {
+    if (!isOwner && !isSuperAdminUser(req.user)) {
         req.flash("error", "Only the host can reply to this review!");
         return res.redirect(`/listings/${id}`);
     }

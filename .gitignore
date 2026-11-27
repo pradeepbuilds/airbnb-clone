@@ -32,3 +32,6 @@ yarn-error.log*
 # Temporary files & cache
 scratch/
 .system_generated/
+backups/
+storage/
+public/uploads/

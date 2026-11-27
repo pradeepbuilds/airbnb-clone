@@ -513,3 +513,173 @@ footer {
     margin: 0 !important;
   }
 }
+
+/* ==========================================================================
+   SHARED TRAVEL ANIMATED BACKGROUND VIDEO & OVERLAYS
+   ========================================================================== */
+.travel-hero-section {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  min-height: 440px;
+  display: flex;
+  align-items: center;
+  color: #ffffff;
+  background-color: #0b1528;
+}
+
+.travel-hero-compact {
+  min-height: 210px;
+  border-radius: 20px;
+}
+
+.travel-hero-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+.travel-video-bg-wrapper {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: #0b1528;
+}
+
+.travel-video-fixed {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.travel-bg-video,
+.travel-bg-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.travel-bg-poster {
+  z-index: 0;
+}
+
+.travel-bg-video {
+  z-index: 1;
+}
+
+.travel-video-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.travel-video-overlay-hero .travel-video-scrim {
+  background: linear-gradient(
+    135deg,
+    rgba(8, 14, 28, 0.72) 0%,
+    rgba(13, 24, 46, 0.56) 50%,
+    rgba(8, 14, 28, 0.78) 100%
+  );
+}
+
+.travel-video-overlay-auth .travel-video-scrim {
+  background: radial-gradient(
+    circle at center,
+    rgba(8, 14, 28, 0.52) 0%,
+    rgba(6, 11, 22, 0.80) 100%
+  );
+}
+
+.travel-video-overlay-listing .travel-video-scrim {
+  background: linear-gradient(
+    90deg,
+    rgba(8, 14, 28, 0.84) 0%,
+    rgba(13, 24, 46, 0.64) 60%,
+    rgba(8, 14, 28, 0.78) 100%
+  );
+}
+
+/* Fallback for video error, reduced-motion, or small mobile devices */
+.travel-video-fallback .travel-bg-video {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .travel-bg-video {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .travel-bg-video {
+    display: none !important;
+  }
+  .travel-hero-section {
+    min-height: 360px;
+    border-radius: 16px;
+  }
+  .travel-hero-compact {
+    min-height: 170px;
+  }
+}
+
+.auth-header-glass {
+  background: rgba(8, 14, 28, 0.45);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.auth-solid-card {
+  background: rgba(255, 255, 255, 0.97) !important;
+  backdrop-filter: blur(10px);
+}
+
+/* ==========================================================================
+   ROLE-BASED PORTAL SHELLS (ADMIN & HOST SIDEBARS)
+   ========================================================================== */
+.portal-sidebar {
+  width: 260px;
+  flex-shrink: 0;
+}
+
+.portal-sidebar-admin {
+  background: #111827;
+  color: #ffffff;
+}
+
+.portal-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.portal-nav-link:hover,
+.portal-nav-link.active {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.portal-nav-light {
+  color: var(--dark);
+}
+
+.portal-nav-light:hover,
+.portal-nav-light.active {
+  background: #f3f4f6;
+  color: var(--primary);
+}
+
+.min-w-0 {
+  min-width: 0;
+}

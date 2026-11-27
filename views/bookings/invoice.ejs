@@ -39,10 +39,26 @@
         <p class="text-secondary small mb-0">WanderLust Global Accommodations Pvt Ltd<br>108 Travel Boulevard, Floor 14<br>GSTIN: 27AABCT3524Q1ZR</p>
       </div>
       <div class="text-sm-end">
+        <%
+          const invoiceDate = (payment && payment.verifiedAt) || booking.createdAt || new Date();
+          const paymentState = String((payment && payment.status) || booking.paymentStatus || booking.status || "PAID").toUpperCase();
+          let stampText = "PAID";
+          let stampColor = "#198754";
+          if (paymentState === "REFUNDED" || String(booking.status || "").toUpperCase() === "CANCELLED") {
+            stampText = "REFUNDED";
+            stampColor = "#fd7e14";
+          } else if (paymentState === "FAILED") {
+            stampText = "FAILED";
+            stampColor = "#dc3545";
+          } else if (paymentState === "CREATED" || paymentState === "PENDING") {
+            stampText = "PENDING";
+            stampColor = "#6c757d";
+          }
+        %>
         <h4 class="fw-bold mb-1">TAX INVOICE</h4>
-        <div class="text-muted small">Invoice #: <strong class="text-dark"><%= payment ? payment.invoiceNumber : 'INV-2026-001' %></strong></div>
-        <div class="text-muted small">Date: <%= new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) %></div>
-        <div class="mt-2 status-stamp">PAID</div>
+        <div class="text-muted small">Invoice #: <strong class="text-dark"><%= payment ? payment.invoiceNumber : 'INV-PENDING' %></strong></div>
+        <div class="text-muted small">Date: <%= new Date(invoiceDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) %></div>
+        <div class="mt-2 status-stamp" style="border-color: <%= stampColor %>; color: <%= stampColor %>;"><%= stampText %></div>
       </div>
     </div>
 
@@ -106,8 +122,8 @@
     <!-- Footer metadata -->
     <div class="border-top pt-3 text-secondary small">
       <div class="d-flex justify-content-between flex-wrap gap-2">
-        <span>Payment Method: <%= booking.paymentMethod || 'Stripe Checkout' %></span>
-        <span class="text-break-all">Transaction ID: <%= booking.transactionId %></span>
+        <span>Payment Method: <%= booking.paymentMethod || 'Razorpay' %></span>
+        <span class="text-break-all">Transaction ID: <%= booking.transactionId || (payment && payment.razorpayPaymentId) || 'N/A' %></span>
       </div>
       <p class="text-center text-muted mt-3 mb-0">Thank you for choosing WanderLust. Safe and happy travels!</p>
     </div>

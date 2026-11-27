@@ -41,15 +41,23 @@
 
               <!-- Booking Information -->
               <div class="col-md-6">
+                <%
+                  const normalizedStatus = String(booking.status || "").toUpperCase();
+                  const bookingRef = String(booking.id || booking._id || "");
+                %>
                 <div class="d-flex align-items-center gap-2 mb-1">
-                  <% if (booking.status === 'confirmed') { %>
+                  <% if (normalizedStatus === 'CONFIRMED') { %>
                     <span class="badge bg-success rounded-pill px-3 py-1">Confirmed</span>
-                  <% } else if (booking.status === 'cancelled') { %>
-                    <span class="badge bg-danger rounded-pill px-3 py-1">Cancelled & Refunded</span>
+                  <% } else if (normalizedStatus === 'CANCELLED') { %>
+                    <span class="badge bg-danger rounded-pill px-3 py-1">Cancelled</span>
+                  <% } else if (normalizedStatus === 'FAILED') { %>
+                    <span class="badge bg-danger bg-opacity-75 rounded-pill px-3 py-1">Payment Failed</span>
+                  <% } else if (normalizedStatus === 'PENDING') { %>
+                    <span class="badge bg-warning text-dark rounded-pill px-3 py-1">Pending Payment</span>
                   <% } else { %>
                     <span class="badge bg-secondary rounded-pill px-3 py-1"><%= booking.status %></span>
                   <% } %>
-                  <span class="small text-muted">Reservation #<%= booking._id.toString().substring(18) %></span>
+                  <span class="small text-muted">Reservation #<%= bookingRef.slice(0, 8).toUpperCase() %></span>
                 </div>
 
                 <h5 class="fw-bold mb-1">
@@ -89,8 +97,8 @@
                   </a>
                 <% } %>
 
-                <% if (booking.status === 'confirmed') { %>
-                  <form action="/bookings/<%= booking._id %>/cancel" method="POST" onsubmit="return confirm('Are you sure you want to cancel? Full refund will be initiated.');">
+                <% if (normalizedStatus === 'CONFIRMED') { %>
+                  <form action="/bookings/<%= bookingRef %>/cancel" method="POST" onsubmit="return confirm('Are you sure you want to cancel? Full refund will be initiated.');">
                     <button class="btn btn-outline-danger btn-sm rounded-pill w-100">
                       Cancel Trip
                     </button>

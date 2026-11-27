@@ -1,98 +1,104 @@
-<% layout('layouts/boilerplate') %>
+<% layout('layouts/auth') %>
 
-<div class="container my-5">
-  <div class="row justify-content-center">
-    <div class="col-lg-5 col-md-7 col-sm-10">
-      
-      <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white">
-        
-        <div class="text-center mb-4">
-          <i class="fa-solid fa-compass text-danger fs-1 mb-2"></i>
-          <h3 class="fw-bold">Create your account</h3>
-          <p class="text-secondary small">Join millions of travelers and hosts around the world.</p>
-        </div>
-
-        <form action="/signup" method="POST" class="needs-validation" novalidate>
-          
-          <!-- Username -->
-          <div class="mb-3">
-            <label for="username" class="form-label fw-semibold small text-uppercase text-secondary">Username</label>
-            <input 
-              type="text" 
-              class="form-control rounded-3 py-2" 
-              id="username" 
-              name="username" 
-              placeholder="e.g. wanderer99" 
-              required
-            >
-            <div class="invalid-feedback">Please choose a username.</div>
-          </div>
-
-          <!-- Email -->
-          <div class="mb-3">
-            <label for="email" class="form-label fw-semibold small text-uppercase text-secondary">Email address</label>
-            <input 
-              type="email" 
-              class="form-control rounded-3 py-2" 
-              id="email" 
-              name="email" 
-              placeholder="you@example.com" 
-              required
-            >
-            <div class="invalid-feedback">Please enter a valid email address.</div>
-          </div>
-
-          <!-- Role Selection (Guest or Host) -->
-          <div class="mb-3">
-            <label class="form-label fw-semibold small text-uppercase text-secondary">Account Role</label>
-            <div class="row g-2">
-              <div class="col-6">
-                <input type="radio" class="btn-check" name="role" id="roleGuest" value="guest" checked>
-                <label class="btn btn-outline-dark rounded-3 w-100 py-2 small fw-semibold" for="roleGuest">
-                  <i class="fa-solid fa-user me-1"></i> Guest / Traveler
-                </label>
-              </div>
-              <div class="col-6">
-                <input type="radio" class="btn-check" name="role" id="roleHost" value="host">
-                <label class="btn btn-outline-dark rounded-3 w-100 py-2 small fw-semibold" for="roleHost">
-                  <i class="fa-solid fa-house-user me-1"></i> Space Host
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <!-- Password -->
-          <div class="mb-4">
-            <label for="password" class="form-label fw-semibold small text-uppercase text-secondary">Password</label>
-            <input 
-              type="password" 
-              class="form-control rounded-3 py-2" 
-              id="password" 
-              name="password" 
-              placeholder="At least 6 characters" 
-              minlength="6"
-              required
-            >
-            <div class="invalid-feedback">Password must be at least 6 characters long.</div>
-          </div>
-
-          <!-- Submit -->
-          <div class="d-grid mb-3">
-            <button type="submit" class="btn btn-danger py-3 rounded-pill fw-bold fs-6 shadow-sm" style="background: linear-gradient(to right, #E61E4D 0%, #E31C5F 50%, #D70466 100%);">
-              Agree and continue
-            </button>
-          </div>
-
-        </form>
-
-        <div class="text-center pt-3 border-top">
-          <small class="text-secondary">
-            Already have an account? <a href="/login" class="fw-bold text-dark text-decoration-underline">Log in</a>
-          </small>
-        </div>
-
+<div class="row justify-content-center my-4">
+  <div class="col-lg-5 col-md-7 col-sm-10">
+    <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 auth-solid-card">
+      <div class="text-center mb-4">
+        <i class="fa-solid fa-compass text-danger fs-1 mb-2"></i>
+        <h3 class="fw-bold">Create your account</h3>
+        <p class="text-secondary small">Join as a Guest to book stays or register as a Host to list properties.</p>
       </div>
 
+      <form action="/signup" method="POST" class="needs-validation" novalidate>
+        <div class="mb-3">
+          <label for="name" class="form-label fw-semibold small text-uppercase text-secondary">Full Name</label>
+          <input
+            type="text"
+            class="form-control rounded-3 py-2"
+            id="name"
+            name="name"
+            placeholder="e.g. Aarav Sharma"
+            minlength="2"
+            maxlength="100"
+            required
+          >
+          <div class="invalid-feedback">Please enter your full name.</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="username" class="form-label fw-semibold small text-uppercase text-secondary">Username</label>
+          <input
+            type="text"
+            class="form-control rounded-3 py-2"
+            id="username"
+            name="username"
+            placeholder="e.g. aarav_sharma"
+            pattern="^[a-zA-Z0-9_]{3,30}$"
+            required
+          >
+          <div class="invalid-feedback">3-30 characters using letters, numbers, or underscores.</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="email" class="form-label fw-semibold small text-uppercase text-secondary">Email Address</label>
+          <input
+            type="email"
+            class="form-control rounded-3 py-2"
+            id="email"
+            name="email"
+            placeholder="you@example.com"
+            required
+          >
+          <div class="invalid-feedback">Please enter a valid email address.</div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold small text-uppercase text-secondary">Account Role</label>
+          <div class="row g-2">
+            <div class="col-6">
+              <input type="radio" class="btn-check" name="role" id="roleGuest" value="GUEST" checked>
+              <label class="btn btn-outline-dark rounded-3 w-100 py-2 small fw-semibold" for="roleGuest">
+                <i class="fa-solid fa-user me-1"></i> Guest
+              </label>
+            </div>
+            <div class="col-6">
+              <input type="radio" class="btn-check" name="role" id="roleHost" value="HOST">
+              <label class="btn btn-outline-dark rounded-3 w-100 py-2 small fw-semibold" for="roleHost">
+                <i class="fa-solid fa-house-user me-1"></i> Host
+              </label>
+            </div>
+          </div>
+          <div class="form-text small text-muted mt-1">
+            Hosts complete identity verification and require administrator approval before listing properties.
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="password" class="form-label fw-semibold small text-uppercase text-secondary">Password</label>
+          <input
+            type="password"
+            class="form-control rounded-3 py-2"
+            id="password"
+            name="password"
+            placeholder="At least 8 characters"
+            minlength="8"
+            required
+          >
+          <div class="invalid-feedback">Password must be at least 8 characters long.</div>
+        </div>
+
+        <div class="d-grid mb-3">
+          <button type="submit" class="btn btn-danger py-3 rounded-pill fw-bold fs-6 shadow-sm" style="background: linear-gradient(to right, #E61E4D 0%, #E31C5F 50%, #D70466 100%);">
+            Create Account
+          </button>
+        </div>
+      </form>
+
+      <div class="text-center pt-3 border-top">
+        <small class="text-secondary">
+          Already have an account? <a href="/login" class="fw-bold text-dark text-decoration-underline">Log in</a>
+        </small>
+      </div>
     </div>
   </div>
 </div>

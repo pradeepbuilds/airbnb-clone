@@ -1,0 +1,23 @@
+<%
+  const px = typeof size !== 'undefined' ? Number(size) : 36;
+  const userObj = typeof avatarUser !== 'undefined' ? avatarUser : null;
+  const cls = typeof extraClass !== 'undefined' ? extraClass : '';
+  const altLabel = userObj ? (userObj.name || userObj.username || 'User profile') : 'Profile placeholder';
+  const iconPx = Math.max(12, Math.round(px * 0.44));
+%>
+<% if (userObj && userObj.avatarUrl) { %>
+  <img
+    src="<%= userObj.avatarUrl %>"
+    alt="<%= altLabel %>"
+    class="rounded-circle border object-fit-cover flex-shrink-0 <%= cls %>"
+    style="width: <%= px %>px; height: <%= px %>px;"
+  >
+<% } else { %>
+  <div
+    class="rounded-circle border bg-light d-inline-flex align-items-center justify-content-center text-secondary flex-shrink-0 <%= cls %>"
+    style="width: <%= px %>px; height: <%= px %>px;"
+    aria-label="No profile photo uploaded"
+  >
+    <i class="fa-regular fa-user" style="font-size: <%= iconPx %>px;"></i>
+  </div>
+<% } %>

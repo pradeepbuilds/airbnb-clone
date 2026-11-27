@@ -1,24 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
 const { listingSchema, reviewSchema, bookingSchema } = require("../schema.js");
-const { getCoordinates } = require("../utils/geocoder.js");
 const cache = require("../utils/cache.js");
-
-test("Health check & Geocoder utility tests", async (t) => {
-    await t.test("Geocoder returns valid lat/lng coordinates for known cities", () => {
-        const coords = getCoordinates("Malibu", "United States");
-        assert.ok(Array.isArray(coords));
-        assert.strictEqual(coords.length, 2);
-        assert.ok(typeof coords[0] === "number");
-        assert.ok(typeof coords[1] === "number");
-    });
-
-    await t.test("Geocoder falls back gracefully on unknown locations", () => {
-        const coords = getCoordinates("RandomUnknownPlace123", "Atlantis");
-        assert.ok(Array.isArray(coords));
-        assert.strictEqual(coords.length, 2);
-    });
-});
 
 test("Cache utility tests", async (t) => {
     await t.test("Sets and retrieves cached values within TTL", () => {

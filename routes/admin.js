@@ -7,7 +7,12 @@ const adminController = require("../controllers/admin.js");
 // Admin Dashboard
 router.get("/", isAdmin, wrapAsync(adminController.dashboard));
 
-// User Role Update
+// Host Verification Moderation
+router.post("/hosts/:userId/approve", isAdmin, wrapAsync(adminController.approveHost));
+router.post("/hosts/:userId/reject", isAdmin, wrapAsync(adminController.rejectHost));
+router.post("/hosts/:userId/suspend", isAdmin, wrapAsync(adminController.suspendHost));
+
+// User Role Update (GUEST / HOST only)
 router.post("/users/:userId/role", isAdmin, wrapAsync(adminController.updateUserRole));
 
 // Delete User

@@ -1,10 +1,49 @@
-const { Listing, User, Review, Op } = require("../models/db.js");
-const { getCoordinates } = require("../utils/geocoder.js");
+const { Listing, User, Review, Booking, Op } = require("../models/db.js");
 const cache = require("../utils/cache.js");
+const { isSuperAdminUser, isApprovedHostUser } = require("../middleware.js");
+
+module.exports.renderLanding = async (req, res) => {
+    const featuredListings = await Listing.findAll({
+        where: { status: "APPROVED" },
+        include: [{ model: User, as: "owner", attributes: ["id", "username", "name"] }],
+        order: [["createdAt", "DESC"]],
+        limit: 8,
+    });
+
+    res.render("pages/landing.ejs", {
+        featuredListings,
+        searchQuery: "",
+    });
+};
+
+module.exports.renderHome = async (req, res) => {
+    const featuredListings = await Listing.findAll({
+        where: { status: "APPROVED" },
+        include: [{ model: User, as: "owner", attributes: ["id", "username", "name"] }],
+        order: [["createdAt", "DESC"]],
+        limit: 8,
+    });
+
+    let upcomingBookings = [];
+    if (req.user) {
+        upcomingBookings = await Booking.findAll({
+            where: { guestId: req.user.id },
+            include: [{ model: Listing, as: "listing" }],
+            order: [["createdAt", "DESC"]],
+            limit: 3,
+        });
+    }
+
+    res.render("pages/home.ejs", {
+        featuredListings,
+        upcomingBookings,
+        searchQuery: "",
+    });
+};
 
 module.exports.index = async (req, res) => {
     const { category, search, minPrice, maxPrice } = req.query;
-    const where = {};
+    const where = { status: "APPROVED" };
 
     if (category && category !== "All") {
         where.category = category;
@@ -15,6 +54,9 @@ module.exports.index = async (req, res) => {
         where[Op.or] = [
             { title: { [Op.iLike]: queryTerm } },
             { location: { [Op.iLike]: queryTerm } },
+            { city: { [Op.iLike]: queryTerm } },
+            { state: { [Op.iLike]: queryTerm } },
+            { address: { [Op.iLike]: queryTerm } },
             { country: { [Op.iLike]: queryTerm } },
             { description: { [Op.iLike]: queryTerm } },
         ];
@@ -53,17 +95,23 @@ module.exports.renderNewForm = (req, res) => {
 };
 
 module.exports.createListing = async (req, res) => {
+    if (!isSuperAdminUser(req.user) && !isApprovedHostUser(req.user)) {
+        req.flash("error", "Host verification approval is required before creating a listing.");
+        return res.status(403).redirect("/host/verification-pending");
+    }
+
     const listingData = { ...req.body.listing };
+    delete listingData.status;
+    delete listingData.reviewedBy;
+    delete listingData.reviewedAt;
+    delete listingData.rejectionReason;
+    delete listingData.latitude;
+    delete listingData.longitude;
+    delete listingData.geocodeSource;
 
-    // Geocode coordinates
-    const coords = getCoordinates(listingData.location, listingData.country);
-    listingData.geometry = {
-        type: "Point",
-        coordinates: [coords[1], coords[0]], // [lng, lat]
-    };
-
-    // Owner assignment
+    // Owner and moderation status assignment
     listingData.ownerId = req.user.id;
+    listingData.status = isSuperAdminUser(req.user) ? "APPROVED" : "PENDING";
 
     // Handle single or multiple images
     if (listingData.image && listingData.image.url) {
@@ -113,6 +161,14 @@ module.exports.showListing = async (req, res) => {
         return res.redirect("/listings");
     }
 
+    const isOwnerOrAdmin =
+        req.user &&
+        (isSuperAdminUser(req.user) || (listing.ownerId && String(listing.ownerId) === String(req.user.id)));
+    if (listing.status !== "APPROVED" && !isOwnerOrAdmin) {
+        req.flash("error", "This property is currently not available for public viewing.");
+        return res.status(404).redirect("/listings");
+    }
+
     // Calculate rating statistics
     let avgRating = 0;
     const reviewsList = listing.reviews || [];
@@ -121,17 +177,10 @@ module.exports.showListing = async (req, res) => {
         avgRating = (sum / reviewsList.length).toFixed(1);
     }
 
-    // Coordinates for Leaflet map
-    const coords =
-        listing.geometry && listing.geometry.coordinates && listing.geometry.coordinates.length === 2
-            ? [listing.geometry.coordinates[1], listing.geometry.coordinates[0]] // [lat, lng]
-            : getCoordinates(listing.location, listing.country);
-
     res.render("listings/show.ejs", {
         listing,
         avgRating,
         totalReviews: reviewsList.length,
-        coords,
     });
 };
 
@@ -148,19 +197,27 @@ module.exports.renderEditForm = async (req, res) => {
 module.exports.updateListing = async (req, res) => {
     const { id } = req.params;
     const updatedData = { ...req.body.listing };
-
-    if (updatedData.location) {
-        const coords = getCoordinates(updatedData.location, updatedData.country);
-        updatedData.geometry = {
-            type: "Point",
-            coordinates: [coords[1], coords[0]],
-        };
-    }
+    delete updatedData.ownerId;
+    delete updatedData.status;
+    delete updatedData.reviewedBy;
+    delete updatedData.reviewedAt;
+    delete updatedData.rejectionReason;
 
     const listing = await Listing.findByPk(id);
-    if (listing) {
-        await listing.update(updatedData);
+    if (!listing) {
+        req.flash("error", "Listing not found!");
+        return res.redirect("/listings");
     }
+
+    if (isSuperAdminUser(req.user)) {
+        updatedData.reviewedBy = req.user.id;
+    }
+
+    delete updatedData.latitude;
+    delete updatedData.longitude;
+    delete updatedData.geocodeSource;
+
+    await listing.update(updatedData);
 
     cache.flushPrefix("listings_");
     req.flash("success", "Listing updated successfully!");

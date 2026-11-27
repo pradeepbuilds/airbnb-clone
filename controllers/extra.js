@@ -86,25 +86,54 @@ module.exports.sendMessage = async (req, res) => {
         return res.redirect(req.get("referer") || "/messages");
     }
 
+    const listing = await Listing.findByPk(listingId);
+    if (!listing) {
+        req.flash("error", "Property not found.");
+        return res.status(404).redirect("/messages");
+    }
+
+    const isOwner = listing.ownerId && String(listing.ownerId) === String(req.user.id);
+    const targetReceiver = isOwner ? receiverId : listing.ownerId;
+    if (!targetReceiver) {
+        req.flash("error", "Message recipient not found.");
+        return res.status(400).redirect("/messages");
+    }
+
+    if (isOwner) {
+        const hasGuestThread = await Message.findOne({
+            where: {
+                listingId: listing.id,
+                [Op.or]: [
+                    { senderId: targetReceiver, receiverId: req.user.id },
+                    { senderId: req.user.id, receiverId: targetReceiver },
+                ],
+            },
+        });
+        if (!hasGuestThread) {
+            req.flash("error", "You can only reply to guests who have inquired on your property.");
+            return res.status(403).redirect("/messages");
+        }
+    }
+
     await Message.create({
-        listingId,
+        listingId: listing.id,
         senderId: req.user.id,
-        receiverId,
+        receiverId: targetReceiver,
         text: text.trim(),
     });
 
     // Notify receiver
     await Notification.create({
-        recipientId: receiverId,
+        recipientId: targetReceiver,
         senderId: req.user.id,
         type: "message",
         title: "New Message",
         message: `${req.user.username}: ${text.substring(0, 60)}...`,
-        link: `/messages/${listingId}`,
+        link: `/messages/${listing.id}`,
     });
 
     req.flash("success", "Message sent!");
-    res.redirect(`/messages/${listingId}`);
+    res.redirect(`/messages/${listing.id}`);
 };
 
 // Notifications

@@ -3,6 +3,55 @@
 document.addEventListener("DOMContentLoaded", () => {
   "use strict";
 
+  // 0. Shared Travel Background Video (Performance, Mobile & Reduced-Motion Fallbacks)
+  const travelBgWrappers = document.querySelectorAll(".travel-video-bg-wrapper");
+  if (travelBgWrappers.length > 0) {
+    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mobileQuery = window.matchMedia("(max-width: 767.98px)");
+    const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+
+    const syncVideoState = () => {
+      const useStaticFallback = reducedMotionQuery.matches || mobileQuery.matches || saveData;
+      travelBgWrappers.forEach((wrapper) => {
+        const video = wrapper.querySelector(".travel-bg-video");
+        if (!video) return;
+
+        if (useStaticFallback) {
+          wrapper.classList.add("travel-video-fallback");
+          if (!video.paused) video.pause();
+        } else if (!wrapper.dataset.videoFailed) {
+          wrapper.classList.remove("travel-video-fallback");
+          const playPromise = video.play();
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch(() => {
+              wrapper.classList.add("travel-video-fallback");
+            });
+          }
+        }
+      });
+    };
+
+    travelBgWrappers.forEach((wrapper) => {
+      const video = wrapper.querySelector(".travel-bg-video");
+      if (!video) return;
+      video.addEventListener("error", () => {
+        wrapper.dataset.videoFailed = "true";
+        wrapper.classList.add("travel-video-fallback");
+      });
+      const source = video.querySelector("source");
+      if (source) {
+        source.addEventListener("error", () => {
+          wrapper.dataset.videoFailed = "true";
+          wrapper.classList.add("travel-video-fallback");
+        });
+      }
+    });
+
+    syncVideoState();
+    reducedMotionQuery.addEventListener("change", syncVideoState);
+    mobileQuery.addEventListener("change", syncVideoState);
+  }
+
   // 1. Form Validation (Bootstrap 5)
   const forms = document.querySelectorAll(".needs-validation");
   Array.from(forms).forEach((form) => {
@@ -59,78 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 4. Interactive All-Listings Map Toggle (Index Page)
-  const toggleMapBtn = document.getElementById("toggleMapBtn");
-  const listingsMapContainer = document.getElementById("listingsMapContainer");
-  const mapBtnText = document.getElementById("mapBtnText");
-  let globalLeafletMap = null;
-
-  if (toggleMapBtn && listingsMapContainer) {
-    toggleMapBtn.addEventListener("click", () => {
-      const isHidden = listingsMapContainer.style.display === "none";
-      if (isHidden) {
-        listingsMapContainer.style.display = "block";
-        mapBtnText.innerText = "Show List";
-        toggleMapBtn.classList.replace("btn-dark", "btn-secondary");
-
-        // Initialize map if not yet initialized
-        if (!globalLeafletMap && window.listingsMapData && window.listingsMapData.length > 0) {
-          globalLeafletMap = L.map("allListingsMap").setView([20.5937, 78.9629], 4);
-          L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-            subdomains: "abcd",
-            maxZoom: 19,
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-          }).addTo(globalLeafletMap);
-
-          const bounds = [];
-          window.listingsMapData.forEach((item) => {
-            if (item.coordinates && item.coordinates[0]) {
-              const marker = L.marker([item.coordinates[0], item.coordinates[1]]).addTo(globalLeafletMap);
-              marker.bindPopup(`
-                <div style="width: 180px;">
-                  <img src="${item.imageUrl}" style="width:100%; height:90px; object-fit:cover; border-radius:8px;" alt="thumb">
-                  <div style="font-weight:bold; margin-top:4px;">${item.title}</div>
-                  <div style="color:#717171; font-size:11px;">${item.location}</div>
-                  <div style="font-weight:bold; color:#ff385c; margin-top:2px;">₹ ${Number(item.price).toLocaleString()} / night</div>
-                  <a href="/listings/${item.id}" style="color:#222; text-decoration:underline; font-size:11px; display:inline-block; margin-top:4px;">View Space →</a>
-                </div>
-              `);
-              bounds.push([item.coordinates[0], item.coordinates[1]]);
-            }
-          });
-
-          if (bounds.length > 0) {
-            globalLeafletMap.fitBounds(bounds, { padding: [40, 40] });
-          }
-        } else if (globalLeafletMap) {
-          globalLeafletMap.invalidateSize();
-        }
-      } else {
-        listingsMapContainer.style.display = "none";
-        mapBtnText.innerText = "Show Map";
-        toggleMapBtn.classList.replace("btn-secondary", "btn-dark");
-      }
-    });
-  }
-
-  // 5. Single Listing Leaflet Map (Show Page)
-  const singleMapEl = document.getElementById("singleListingMap");
-  if (singleMapEl && window.listingCoords) {
-    const lat = window.listingCoords[0] || 28.6139;
-    const lng = window.listingCoords[1] || 77.2090;
-
-    const singleMap = L.map("singleListingMap").setView([lat, lng], 13);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-      subdomains: "abcd",
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    }).addTo(singleMap);
-
-    const marker = L.marker([lat, lng]).addTo(singleMap);
-    marker.bindPopup("<b>Exact Location</b><br>Provided after booking confirmation.").openPopup();
-  }
-
-  // 6. Reservation Card Dynamic Night & Total Calculation (Show Page)
+  // 4. Reservation Card Dynamic Night & Total Calculation (Show Page)
   const resCheckIn = document.getElementById("resCheckIn");
   const resCheckOut = document.getElementById("resCheckOut");
 
@@ -172,5 +150,57 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     resCheckOut.addEventListener("change", calculateBookingTotal);
+  }
+
+  // 7. Profile Avatar Client-Side Validation & Instant Preview
+  const avatarFileInput = document.getElementById("avatarFileInput");
+  const avatarClientError = document.getElementById("avatarClientError");
+  const profileAvatarPreviewWrap = document.getElementById("profileAvatarPreviewWrap");
+  const avatarUploadForm = document.getElementById("avatarUploadForm");
+
+  if (avatarFileInput && avatarUploadForm) {
+    const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+    const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+
+    avatarFileInput.addEventListener("change", () => {
+      if (avatarClientError) {
+        avatarClientError.classList.add("d-none");
+        avatarClientError.textContent = "";
+      }
+      const file = avatarFileInput.files && avatarFileInput.files[0];
+      if (!file) return;
+
+      if (!ALLOWED_TYPES.includes(file.type)) {
+        if (avatarClientError) {
+          avatarClientError.textContent = "Unsupported image format. Please choose a JPG, PNG, or WebP file.";
+          avatarClientError.classList.remove("d-none");
+        }
+        avatarFileInput.value = "";
+        return;
+      }
+
+      if (file.size > MAX_AVATAR_BYTES) {
+        if (avatarClientError) {
+          avatarClientError.textContent = "Image exceeds maximum allowed size of 5 MB.";
+          avatarClientError.classList.remove("d-none");
+        }
+        avatarFileInput.value = "";
+        return;
+      }
+
+      if (profileAvatarPreviewWrap) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const previewImg = document.createElement("img");
+          previewImg.src = String(ev.target.result || "");
+          previewImg.alt = "Preview";
+          previewImg.className = "rounded-circle border object-fit-cover";
+          previewImg.style.width = "88px";
+          previewImg.style.height = "88px";
+          profileAvatarPreviewWrap.replaceChildren(previewImg);
+        };
+        reader.readAsDataURL(file);
+      }
+    });
   }
 });

@@ -57,8 +57,19 @@ const User = sequelize.define(
             allowNull: false,
         },
         role: {
-            type: DataTypes.STRING,
-            defaultValue: "guest",
+            type: DataTypes.STRING(32),
+            defaultValue: "GUEST",
+            allowNull: false,
+        },
+        hostStatus: {
+            type: DataTypes.STRING(32),
+            defaultValue: "NONE",
+            allowNull: false,
+        },
+        accountStatus: {
+            type: DataTypes.STRING(32),
+            defaultValue: "ACTIVE",
+            allowNull: false,
         },
         name: {
             type: DataTypes.STRING,
@@ -74,7 +85,23 @@ const User = sequelize.define(
         },
         avatar: {
             type: DataTypes.STRING,
-            defaultValue: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
+            allowNull: true,
+            defaultValue: null,
+        },
+        avatarUrl: {
+            type: DataTypes.TEXT,
+            allowNull: true,
+            defaultValue: null,
+        },
+        avatarKey: {
+            type: DataTypes.TEXT,
+            allowNull: true,
+            defaultValue: null,
+        },
+        storageProvider: {
+            type: DataTypes.STRING(32),
+            allowNull: true,
+            defaultValue: null,
         },
         isVerified: {
             type: DataTypes.BOOLEAN,
@@ -83,6 +110,18 @@ const User = sequelize.define(
         preferredCurrency: {
             type: DataTypes.STRING,
             defaultValue: "INR",
+        },
+        passwordResetTokenHash: {
+            type: DataTypes.STRING(128),
+            allowNull: true,
+        },
+        passwordResetExpiresAt: {
+            type: DataTypes.DATE,
+            allowNull: true,
+        },
+        lastLoginAt: {
+            type: DataTypes.DATE,
+            allowNull: true,
         },
         _id: {
             type: DataTypes.VIRTUAL,
@@ -108,14 +147,32 @@ User.prototype.equals = function (other) {
     return this.id.toString() === (other.id || other._id || other).toString();
 };
 
-// Static registration method (replaces passport-local-mongoose User.register)
+// Static registration method (hardened: never accepts SUPER_ADMIN role)
 User.register = async function (userData, plainPassword) {
     const hashedPassword = await bcrypt.hash(plainPassword, 12);
-    const data = userData.dataValues ? userData.dataValues : userData;
+    const data = userData.dataValues ? { ...userData.dataValues } : { ...userData };
+    const requestedRole = String(data.role || "GUEST").toUpperCase();
+    const safeRole = requestedRole === "HOST" ? "HOST" : "GUEST";
+    const safeHostStatus = safeRole === "HOST" ? "PENDING" : "NONE";
+
     return await User.create({
         ...data,
+        email: String(data.email || "").trim().toLowerCase(),
+        role: safeRole,
+        hostStatus: safeHostStatus,
+        accountStatus: "ACTIVE",
+        avatar: null,
+        avatarUrl: null,
         password: hashedPassword,
     });
+};
+
+User.prototype.toSafeObject = function () {
+    const plain = this.get({ plain: true });
+    delete plain.password;
+    delete plain.passwordResetTokenHash;
+    delete plain.passwordResetExpiresAt;
+    return plain;
 };
 
 // -----------------------------------------------------------------------------
@@ -171,10 +228,37 @@ const Listing = sequelize.define(
         },
         geometry: {
             type: DataTypes.JSONB,
-            defaultValue: {
-                type: "Point",
-                coordinates: [77.209, 28.6139],
-            },
+            defaultValue: null,
+        },
+        address: {
+            type: DataTypes.TEXT,
+            defaultValue: "",
+        },
+        city: {
+            type: DataTypes.STRING(120),
+            defaultValue: "",
+        },
+        state: {
+            type: DataTypes.STRING(120),
+            defaultValue: "",
+        },
+        postalCode: {
+            type: DataTypes.STRING(40),
+            defaultValue: "",
+        },
+        latitude: {
+            type: DataTypes.DOUBLE,
+            allowNull: true,
+            validate: { min: -90, max: 90 },
+        },
+        longitude: {
+            type: DataTypes.DOUBLE,
+            allowNull: true,
+            validate: { min: -180, max: 180 },
+        },
+        geocodeSource: {
+            type: DataTypes.STRING(32),
+            defaultValue: "manual",
         },
         maxGuests: {
             type: DataTypes.INTEGER,
@@ -198,6 +282,23 @@ const Listing = sequelize.define(
         },
         ownerId: {
             type: DataTypes.UUID,
+            allowNull: true,
+        },
+        status: {
+            type: DataTypes.STRING(32),
+            allowNull: false,
+            defaultValue: "PENDING",
+        },
+        rejectionReason: {
+            type: DataTypes.TEXT,
+            allowNull: true,
+        },
+        reviewedBy: {
+            type: DataTypes.UUID,
+            allowNull: true,
+        },
+        reviewedAt: {
+            type: DataTypes.DATE,
             allowNull: true,
         },
         _id: {
@@ -324,11 +425,11 @@ const Booking = sequelize.define(
         },
         status: {
             type: DataTypes.STRING,
-            defaultValue: "confirmed",
+            defaultValue: "PENDING",
         },
         paymentStatus: {
             type: DataTypes.STRING,
-            defaultValue: "paid",
+            defaultValue: "PENDING",
         },
         paymentMethod: {
             type: DataTypes.STRING,
@@ -336,7 +437,35 @@ const Booking = sequelize.define(
         },
         transactionId: {
             type: DataTypes.STRING,
-            allowNull: false,
+            allowNull: true,
+        },
+        guestName: {
+            type: DataTypes.STRING(160),
+            defaultValue: "",
+        },
+        guestEmail: {
+            type: DataTypes.STRING(180),
+            defaultValue: "",
+        },
+        guestPhone: {
+            type: DataTypes.STRING(40),
+            defaultValue: "",
+        },
+        cancelledAt: {
+            type: DataTypes.DATE,
+            allowNull: true,
+        },
+        cancellationReason: {
+            type: DataTypes.TEXT,
+            allowNull: true,
+        },
+        refundAmount: {
+            type: DataTypes.INTEGER,
+            defaultValue: 0,
+        },
+        expiresAt: {
+            type: DataTypes.DATE,
+            allowNull: true,
         },
         specialRequests: {
             type: DataTypes.TEXT,
@@ -388,7 +517,7 @@ const Payment = sequelize.define(
         },
         status: {
             type: DataTypes.STRING,
-            defaultValue: "succeeded",
+            defaultValue: "CREATED",
         },
         paymentMethod: {
             type: DataTypes.STRING,
@@ -396,7 +525,35 @@ const Payment = sequelize.define(
         },
         transactionId: {
             type: DataTypes.STRING,
-            allowNull: false,
+            allowNull: true,
+        },
+        razorpayOrderId: {
+            type: DataTypes.STRING(120),
+            allowNull: true,
+        },
+        razorpayPaymentId: {
+            type: DataTypes.STRING(120),
+            allowNull: true,
+        },
+        razorpaySignature: {
+            type: DataTypes.STRING(256),
+            allowNull: true,
+        },
+        gateway: {
+            type: DataTypes.STRING(40),
+            defaultValue: "razorpay",
+        },
+        failureReason: {
+            type: DataTypes.TEXT,
+            allowNull: true,
+        },
+        verifiedAt: {
+            type: DataTypes.DATE,
+            allowNull: true,
+        },
+        metadata: {
+            type: DataTypes.JSONB,
+            defaultValue: {},
         },
         invoiceNumber: {
             type: DataTypes.STRING,
@@ -545,10 +702,185 @@ const Wishlist = sequelize.define(
 );
 
 // -----------------------------------------------------------------------------
+// 9. HostVerification Model
+// -----------------------------------------------------------------------------
+const HostVerification = sequelize.define(
+    "HostVerification",
+    {
+        id: {
+            type: DataTypes.UUID,
+            defaultValue: DataTypes.UUIDV4,
+            primaryKey: true,
+        },
+        userId: {
+            type: DataTypes.UUID,
+            allowNull: false,
+        },
+        legalName: {
+            type: DataTypes.STRING(160),
+            allowNull: false,
+        },
+        businessName: {
+            type: DataTypes.STRING(160),
+            defaultValue: "",
+        },
+        phone: {
+            type: DataTypes.STRING(40),
+            allowNull: false,
+        },
+        address: {
+            type: DataTypes.TEXT,
+            allowNull: false,
+        },
+        idType: {
+            type: DataTypes.STRING(60),
+            allowNull: false,
+        },
+        idNumberLast4: {
+            type: DataTypes.STRING(16),
+            allowNull: false,
+        },
+        documents: {
+            type: DataTypes.JSONB,
+            defaultValue: [],
+            allowNull: false,
+        },
+        notes: {
+            type: DataTypes.TEXT,
+            defaultValue: "",
+        },
+        status: {
+            type: DataTypes.STRING(32),
+            defaultValue: "PENDING",
+            allowNull: false,
+        },
+        rejectionReason: {
+            type: DataTypes.TEXT,
+            allowNull: true,
+        },
+        reviewedBy: {
+            type: DataTypes.UUID,
+            allowNull: true,
+        },
+        reviewedAt: {
+            type: DataTypes.DATE,
+            allowNull: true,
+        },
+        submittedAt: {
+            type: DataTypes.DATE,
+            defaultValue: DataTypes.NOW,
+            allowNull: false,
+        },
+        resubmissionCount: {
+            type: DataTypes.INTEGER,
+            defaultValue: 0,
+            allowNull: false,
+        },
+    },
+    {
+        timestamps: true,
+    }
+);
+
+// -----------------------------------------------------------------------------
+// 10. AdminAuditLog Model
+// -----------------------------------------------------------------------------
+const AdminAuditLog = sequelize.define(
+    "AdminAuditLog",
+    {
+        id: {
+            type: DataTypes.UUID,
+            defaultValue: DataTypes.UUIDV4,
+            primaryKey: true,
+        },
+        adminId: {
+            type: DataTypes.UUID,
+            allowNull: false,
+        },
+        action: {
+            type: DataTypes.STRING(80),
+            allowNull: false,
+        },
+        targetType: {
+            type: DataTypes.STRING(60),
+            allowNull: false,
+        },
+        targetId: {
+            type: DataTypes.STRING(120),
+            allowNull: false,
+        },
+        reason: {
+            type: DataTypes.TEXT,
+            allowNull: true,
+        },
+        metadata: {
+            type: DataTypes.JSONB,
+            defaultValue: {},
+            allowNull: false,
+        },
+    },
+    {
+        timestamps: true,
+        updatedAt: false,
+    }
+);
+
+// -----------------------------------------------------------------------------
+// 11. PaymentWebhookEvent Model
+// -----------------------------------------------------------------------------
+const PaymentWebhookEvent = sequelize.define(
+    "PaymentWebhookEvent",
+    {
+        id: {
+            type: DataTypes.UUID,
+            defaultValue: DataTypes.UUIDV4,
+            primaryKey: true,
+        },
+        eventId: {
+            type: DataTypes.STRING(160),
+            allowNull: false,
+            unique: true,
+        },
+        eventType: {
+            type: DataTypes.STRING(80),
+            allowNull: false,
+        },
+        razorpayOrderId: {
+            type: DataTypes.STRING(120),
+            allowNull: true,
+        },
+        razorpayPaymentId: {
+            type: DataTypes.STRING(120),
+            allowNull: true,
+        },
+        payload: {
+            type: DataTypes.JSONB,
+            defaultValue: {},
+            allowNull: false,
+        },
+        processedAt: {
+            type: DataTypes.DATE,
+            defaultValue: DataTypes.NOW,
+            allowNull: false,
+        },
+    },
+    {
+        timestamps: false,
+    }
+);
+
+// -----------------------------------------------------------------------------
 // Associations & Relationships
 // -----------------------------------------------------------------------------
 User.hasMany(Listing, { as: "listings", foreignKey: "ownerId", onDelete: "CASCADE" });
 Listing.belongsTo(User, { as: "owner", foreignKey: "ownerId" });
+Listing.belongsTo(User, { as: "reviewer", foreignKey: "reviewedBy" });
+
+User.hasMany(HostVerification, { as: "verifications", foreignKey: "userId", onDelete: "CASCADE" });
+HostVerification.belongsTo(User, { as: "user", foreignKey: "userId" });
+HostVerification.belongsTo(User, { as: "reviewer", foreignKey: "reviewedBy" });
+
+AdminAuditLog.belongsTo(User, { as: "admin", foreignKey: "adminId" });
 
 Listing.hasMany(Review, { as: "reviews", foreignKey: "listingId", onDelete: "CASCADE" });
 Review.belongsTo(Listing, { as: "listing", foreignKey: "listingId" });
@@ -578,7 +910,7 @@ Wishlist.belongsTo(User, { as: "user", foreignKey: "userId", onDelete: "CASCADE"
 Wishlist.belongsTo(Listing, { as: "listing", foreignKey: "listingId", onDelete: "CASCADE" });
 
 // Compatibility helper on models for Mongoose methods
-[User, Listing, Review, Booking, Payment, Notification, Message, Wishlist].forEach((model) => {
+[User, Listing, Review, Booking, Payment, Notification, Message, Wishlist, HostVerification, AdminAuditLog, PaymentWebhookEvent].forEach((model) => {
     model.findById = (id, options) => model.findByPk(id, options);
     model.deleteMany = (where) => model.destroy({ where: where || {} });
     model.countDocuments = (where) => model.count({ where: where || {} });
@@ -596,4 +928,7 @@ module.exports = {
     Notification,
     Message,
     Wishlist,
+    HostVerification,
+    AdminAuditLog,
+    PaymentWebhookEvent,
 };

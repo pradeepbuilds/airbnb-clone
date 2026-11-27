@@ -8,7 +8,7 @@
       <div class="badge bg-danger rounded-pill px-3 py-1 text-uppercase"><%= user.role %> Account</div>
     </div>
     <div class="d-flex gap-2">
-      <% if (user.role === 'host' || user.role === 'admin') { %>
+      <% if (isSuperAdmin || isApprovedHost) { %>
         <a href="/listings/new" class="btn btn-danger rounded-pill px-4 shadow-sm" style="background: linear-gradient(to right, #E61E4D 0%, #E31C5F 50%, #D70466 100%);">
           <i class="fa-solid fa-plus me-1"></i> Add New Space
         </a>
@@ -17,14 +17,14 @@
     </div>
   </div>
 
-  <!-- Host Stats Cards (if host or admin) -->
-  <% if (user.role === 'host' || user.role === 'admin') { %>
+  <!-- Host Stats Cards (if approved host or super admin) -->
+  <% if (isSuperAdmin || isApprovedHost) { %>
     <div class="row g-3 g-md-4 mb-5">
       <div class="col-12 col-md-4">
         <div class="card border-0 shadow-sm rounded-4 p-4 bg-white border-start border-4 border-success h-100">
           <div class="text-secondary small text-uppercase fw-bold mb-1">Total Host Payouts</div>
           <div class="kpi-metric-val text-success">₹ <%= totalHostEarnings.toLocaleString("en-IN") %></div>
-          <div class="small text-muted mt-2"><i class="fa-solid fa-arrow-trend-up text-success me-1"></i> Received via Stripe Checkout</div>
+          <div class="small text-muted mt-2"><i class="fa-solid fa-arrow-trend-up text-success me-1"></i> Received via Razorpay</div>
         </div>
       </div>
       <div class="col-12 col-md-4">
@@ -114,7 +114,13 @@
                   </td>
                   <td><%= b.guestCount %></td>
                   <td class="fw-bold text-success">₹ <%= Number(b.totalPrice).toLocaleString("en-IN") %></td>
-                  <td><span class="badge bg-success rounded-pill px-2 py-1 text-capitalize"><%= b.status %></span></td>
+                  <%
+                    const bookingStatusUpper = String(b.status || '').toUpperCase();
+                    const bookingBadgeClass = bookingStatusUpper === 'CONFIRMED'
+                      ? 'bg-success'
+                      : (bookingStatusUpper === 'PENDING' ? 'bg-warning text-dark' : 'bg-danger');
+                  %>
+                  <td><span class="badge <%= bookingBadgeClass %> rounded-pill px-2 py-1 text-uppercase"><%= bookingStatusUpper %></span></td>
                 </tr>
               <% } %>
             </tbody>
@@ -138,7 +144,13 @@
         <% for(let b of myBookings.slice(0, 3)) { %>
           <div class="col">
             <div class="border rounded-4 p-3 h-100 bg-light">
-              <span class="badge bg-success rounded-pill mb-2"><%= b.status %></span>
+              <%
+                const myStatusUpper = String(b.status || '').toUpperCase();
+                const myBadgeClass = myStatusUpper === 'CONFIRMED'
+                  ? 'bg-success'
+                  : (myStatusUpper === 'PENDING' ? 'bg-warning text-dark' : 'bg-danger');
+              %>
+              <span class="badge <%= myBadgeClass %> rounded-pill mb-2 text-uppercase"><%= myStatusUpper %></span>
               <h6 class="fw-bold mb-1 text-truncate"><%= b.listing ? b.listing.title : 'Stay' %></h6>
               <div class="small text-secondary mb-2"><%= new Date(b.checkIn).toLocaleDateString() %> – <%= new Date(b.checkOut).toLocaleDateString() %></div>
               <div class="fw-bold text-dark">₹ <%= Number(b.totalPrice).toLocaleString("en-IN") %></div>
