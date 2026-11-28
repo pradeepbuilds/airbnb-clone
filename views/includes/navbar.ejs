@@ -7,13 +7,13 @@
       <span class="brand-text">wanderlust</span>
     </a>
 
-    <!-- Center Search Bar (Airbnb pill style) -->
+    <!-- Center Search Bar -->
     <div class="navbar-search-pill d-none d-md-flex align-items-center">
       <form action="/listings" method="GET" class="d-flex align-items-center w-100 m-0">
         <input 
           type="text" 
           name="search" 
-          placeholder="Anywhere  •  Any week  •  Add guests" 
+          placeholder="Search cities, destinations, or stays" 
           class="search-input"
           value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
         >

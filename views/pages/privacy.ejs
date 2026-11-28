@@ -1,0 +1,41 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+        <span class="badge bg-light text-dark border rounded-pill px-3 py-1 mb-3 align-self-start">WanderLust Legal</span>
+        <h1 class="fw-bold mb-2">Privacy Policy</h1>
+        <p class="text-secondary small mb-4">Last updated: November 2026</p>
+
+        <h5 class="fw-bold mt-3">1. Platform Purpose</h5>
+        <p class="text-secondary">
+          WanderLust is a property booking web application powered by Neon PostgreSQL and Razorpay Test Mode.
+          Payments run strictly in test/sandbox mode and no real financial charges are processed.
+        </p>
+
+        <h5 class="fw-bold mt-3">2. Information We Collect</h5>
+        <ul class="text-secondary">
+          <li><strong>Account information:</strong> Username, email address, display name, phone number, and a bcrypt-hashed password (passwords are never stored in plaintext).</li>
+          <li><strong>Host verification records:</strong> Legal details, masked ID last-4 digits, and uploaded documents stored in private access-controlled storage accessible only to the submitting host and the designated platform administrator.</li>
+          <li><strong>Reservation records:</strong> Check-in/check-out dates, guest count, and Razorpay Test Mode order/payment identifiers.</li>
+        </ul>
+
+        <h5 class="fw-bold mt-3">3. Session Cookies & Security</h5>
+        <p class="text-secondary">
+          WanderLust uses an HTTP-only session cookie (<code>wanderlust_sid</code>) stored in PostgreSQL strictly for authentication state and security protection.
+        </p>
+
+        <h5 class="fw-bold mt-3">4. Payments</h5>
+        <p class="text-secondary">
+          Checkout payments are handled through Razorpay's official hosted Test Mode Checkout modal. Raw credit/debit card numbers are never collected or stored on WanderLust servers.
+        </p>
+
+        <div class="pt-3 border-top mt-4 d-flex gap-3">
+          <a href="/terms" class="btn btn-outline-dark btn-sm rounded-pill px-4">Terms of Service</a>
+          <a href="/" class="btn btn-dark btn-sm rounded-pill px-4">Back to Home</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

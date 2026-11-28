@@ -189,6 +189,30 @@ test("Phase 5 Integration: Map Removal + Live Neon & Razorpay Test Mode Checkout
     const geocodeRes = await guestClient.request("/api/geocode/search?q=Goa");
     assert.strictEqual(geocodeRes.status, 404);
 
+    // 1b. Verify public trust pages, robots.txt, and clean WanderLust branding
+    assert.match(listingsRes.text, /href="\/privacy"/);
+    assert.match(listingsRes.text, /href="\/terms"/);
+    assert.doesNotMatch(listingsRes.text, /Anywhere\s*•\s*Any week/i);
+    assert.doesNotMatch(listingsRes.text, /WanderCover/i);
+    assert.doesNotMatch(listingsRes.text, /airbnbproject/i);
+
+    assert.doesNotMatch(showRes.text, /WanderCover/i);
+    assert.doesNotMatch(showRes.text, /airbnbproject/i);
+
+    const privacyRes = await guestClient.request("/privacy");
+    assert.strictEqual(privacyRes.status, 200);
+    assert.match(privacyRes.text, /Privacy Policy/i);
+    assert.match(privacyRes.text, /WanderLust/);
+
+    const termsRes = await guestClient.request("/terms");
+    assert.strictEqual(termsRes.status, 200);
+    assert.match(termsRes.text, /Terms of Service/i);
+    assert.match(termsRes.text, /WanderLust/);
+
+    const robotsRes = await guestClient.request("/robots.txt");
+    assert.strictEqual(robotsRes.status, 200);
+    assert.match(robotsRes.text, /Disallow:\s*\/admin/);
+
     // 2. Reject Direct Unpaid POST /bookings Bypass
     const bypassBody = new URLSearchParams({
         "booking[listingId]": testListing.id,
@@ -216,6 +240,7 @@ test("Phase 5 Integration: Map Removal + Live Neon & Razorpay Test Mode Checkout
         `/bookings/listings/${testListing.id}/checkout?checkIn=${checkInA}&checkOut=${checkOutA}&guests=2`
     );
     assert.strictEqual(checkoutPageRes.status, 200);
+    assert.strictEqual(checkoutPageRes.headers["cross-origin-opener-policy"], "same-origin-allow-popups");
     assert.doesNotMatch(checkoutPageRes.text, /4242 4242/);
     assert.match(checkoutPageRes.text, /checkout\.razorpay\.com\/v1\/checkout\.js/);
     assert.match(checkoutPageRes.text, /Razorpay Test Mode/);

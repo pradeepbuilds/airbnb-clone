@@ -100,7 +100,7 @@ app.get("/media/:folder/:filename", (req, res, next) => {
     return res.sendFile(filePath);
 });
 
-// Security: Helmet with configured Content Security Policy
+// Security: Helmet with configured Content Security Policy & Razorpay Popup Compatibility
 app.use(
     helmet({
         contentSecurityPolicy: {
@@ -110,6 +110,7 @@ app.use(
                     "'self'",
                     "https://api.razorpay.com",
                     "https://lumberjack.razorpay.com",
+                    "https://*.razorpay.com",
                 ],
                 scriptSrc: [
                     "'self'",
@@ -117,6 +118,7 @@ app.use(
                     "https://cdn.jsdelivr.net",
                     "https://cdnjs.cloudflare.com",
                     "https://checkout.razorpay.com",
+                    "https://*.razorpay.com",
                 ],
                 styleSrc: [
                     "'self'",
@@ -139,15 +141,27 @@ app.use(
                     "'self'",
                     "https://api.razorpay.com",
                     "https://checkout.razorpay.com",
+                    "https://*.razorpay.com",
+                ],
+                formAction: [
+                    "'self'",
+                    "https://api.razorpay.com",
+                    "https://checkout.razorpay.com",
+                    "https://*.razorpay.com",
                 ],
                 fontSrc: [
                     "'self'",
                     "https://cdnjs.cloudflare.com",
                     "https://fonts.gstatic.com",
                 ],
+                upgradeInsecureRequests: isProduction ? [] : null,
             },
         },
         crossOriginEmbedderPolicy: false,
+        crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+        crossOriginResourcePolicy: { policy: "cross-origin" },
+        referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+        strictTransportSecurity: isProduction ? undefined : false,
     })
 );
 
@@ -293,9 +307,11 @@ app.use(async (req, res, next) => {
 const listingController = require("./controllers/listings.js");
 const wrapAsync = require("./utils/wrapAsync.js");
 
-// Root & Guest Home Routes
+// Root, Guest Home & Legal Pages
 app.get("/", wrapAsync(listingController.renderLanding));
 app.get("/home", wrapAsync(listingController.renderHome));
+app.get("/privacy", (req, res) => res.render("pages/privacy.ejs"));
+app.get("/terms", (req, res) => res.render("pages/terms.ejs"));
 
 // Health Endpoint
 app.get("/health", async (req, res) => {

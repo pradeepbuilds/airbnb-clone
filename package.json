@@ -1,7 +1,7 @@
 {
-  "name": "airbnbproject",
+  "name": "wanderlust-booking-platform",
   "version": "1.0.0",
-  "description": "",
+  "description": "Full-stack property booking platform built with Node.js, Express 5, EJS, Neon PostgreSQL, and Razorpay Test Mode",
   "license": "ISC",
   "author": "Pradeep Sanap",
   "type": "commonjs",

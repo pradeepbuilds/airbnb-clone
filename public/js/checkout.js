@@ -9,7 +9,8 @@
     const btnDefaultHtml = payBtn ? payBtn.innerHTML : "";
 
     let currentBookingId = null;
-    let paymentTerminalHandled = false;
+    let paymentConfirmedOrVerifying = false;
+    let paymentFailureRecorded = false;
 
     function showStatus(variant, message, showRetry) {
         if (!statusBanner || !statusText) return;
@@ -56,7 +57,8 @@
 
     async function startPaymentFlow() {
         hideStatus();
-        paymentTerminalHandled = false;
+        paymentConfirmedOrVerifying = false;
+        paymentFailureRecorded = false;
 
         if (!form.checkValidity()) {
             form.classList.add("was-validated");
@@ -116,8 +118,7 @@
                 },
                 modal: {
                     ondismiss: async () => {
-                        if (paymentTerminalHandled) return;
-                        paymentTerminalHandled = true;
+                        if (paymentConfirmedOrVerifying || paymentFailureRecorded) return;
                         if (currentBookingId) {
                             await postJson("/payments/razorpay/cancel", { bookingId: currentBookingId });
                         }
@@ -130,7 +131,7 @@
                     },
                 },
                 handler: async (rzpResponse) => {
-                    paymentTerminalHandled = true;
+                    paymentConfirmedOrVerifying = true;
                     setProcessing(true, "Verifying payment signature...");
 
                     const verifyResp = await postJson("/payments/razorpay/verify", {
@@ -145,6 +146,7 @@
                         return;
                     }
 
+                    paymentConfirmedOrVerifying = false;
                     setProcessing(false);
                     showStatus(
                         "danger",
@@ -156,8 +158,8 @@
 
             const rzp = new window.Razorpay(options);
             rzp.on("payment.failed", async (failEvent) => {
-                if (paymentTerminalHandled) return;
-                paymentTerminalHandled = true;
+                if (paymentConfirmedOrVerifying) return;
+                paymentFailureRecorded = true;
                 const errInfo = failEvent?.error || {};
                 const reason = errInfo.description || errInfo.reason || "Payment could not be completed.";
                 if (currentBookingId) {

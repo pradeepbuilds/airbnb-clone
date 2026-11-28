@@ -82,7 +82,7 @@
                   required
                   minlength="2"
                   maxlength="120"
-                  value="<%= currUser && currUser.username ? currUser.username : '' %>"
+                  value="<%= currUser && (currUser.name || currUser.username) ? (currUser.name || currUser.username) : '' %>"
                   placeholder="Guest full name"
                 >
                 <div class="invalid-feedback">Please enter the primary guest's name.</div>
@@ -173,7 +173,7 @@
 
         <div class="d-flex align-items-center gap-2 text-danger small fw-semibold pb-3 border-bottom mb-3">
           <i class="fa-solid fa-shield-check"></i>
-          <span>WanderCover: Verified reservation protection</span>
+          <span>WanderLust Protection: Server-verified Razorpay Test Mode reservation</span>
         </div>
 
         <h5 class="fw-bold mb-3">Price details</h5>

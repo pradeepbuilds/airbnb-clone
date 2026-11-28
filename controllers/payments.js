@@ -34,9 +34,9 @@ function getTodayUtc() {
 function calculateBookingAmounts(listing, startDate, endDate) {
     const diffMs = endDate.getTime() - startDate.getTime();
     const totalNights = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-    const basePrice = Number(listing.price) * totalNights;
-    const cleaningFee = Number(listing.cleaningFee ?? 500);
-    const serviceFee = Number(listing.serviceFee ?? 300);
+    const basePrice = Math.round(Number(listing.price) * totalNights);
+    const cleaningFee = Math.round(Number(listing.cleaningFee ?? 500));
+    const serviceFee = Math.round(Number(listing.serviceFee ?? 300));
     const totalPrice = basePrice + cleaningFee + serviceFee;
     return { totalNights, basePrice, cleaningFee, serviceFee, totalPrice };
 }
@@ -273,8 +273,17 @@ module.exports.createRazorpayOrder = async (req, res) => {
             },
         });
     } catch (rzpErr) {
+        const statusCode = Number(rzpErr && rzpErr.statusCode);
+        const rzpDesc = rzpErr && rzpErr.error && rzpErr.error.description;
+        if (statusCode === 401 || statusCode === 403) {
+            return res.status(502).json({
+                error: "Razorpay Test Mode authentication failed (401). Please update RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in .env with an active matching Test Mode pair.",
+            });
+        }
         return res.status(502).json({
-            error: "Unable to initialize Razorpay order. Please check Test Mode configuration.",
+            error: rzpDesc
+                ? `Unable to initialize Razorpay order: ${rzpDesc}`
+                : "Unable to initialize Razorpay order. Please check Test Mode configuration.",
         });
     }
 
@@ -388,7 +397,7 @@ module.exports.verifyRazorpayPayment = async (req, res) => {
     if (
         !fetchedPayment ||
         fetchedPayment.order_id !== value.razorpay_order_id ||
-        fetchedPayment.currency !== "INR" ||
+        String(fetchedPayment.currency || "").toUpperCase() !== "INR" ||
         !["captured", "authorized"].includes(String(fetchedPayment.status || "").toLowerCase())
     ) {
         return res.status(400).json({ error: "Payment was not authorized or captured in INR." });

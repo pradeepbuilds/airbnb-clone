@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /admin
+Disallow: /host/
+Disallow: /bookings/
+Disallow: /payments/
+Allow: /
+Allow: /listings
+Allow: /privacy
+Allow: /terms

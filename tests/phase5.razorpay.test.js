@@ -190,6 +190,46 @@ test("Phase 5 Unit: All 8 Razorpay edge cases (success, failed, cancelled, bad s
     // Restore Test Mode keys
     process.env.RAZORPAY_KEY_ID = "rzp_test_unitkey123456";
 
+    // Case 6b: Razorpay upstream 401 auth failure surfaces actionable non-secret error
+    razorpayClient.setRazorpayClientForTest({
+        orders: {
+            create: async () => {
+                const err = new Error("Auth failed");
+                err.statusCode = 401;
+                err.error = { description: "Authentication failed", code: "BAD_REQUEST_ERROR" };
+                throw err;
+            },
+        },
+        payments: { fetch: async () => null },
+    });
+    Listing.findByPk = async () => ({
+        id: listingId,
+        status: "APPROVED",
+        maxGuests: 4,
+        price: 2000,
+        cleaningFee: 500,
+        serviceFee: 300,
+    });
+    Booking.findOne = async () => null;
+    res = makeMockRes();
+    await paymentController.createRazorpayOrder(
+        {
+            user: { id: userId },
+            body: {
+                listingId,
+                checkIn: futureDateStr(5),
+                checkOut: futureDateStr(7),
+                guestCount: 2,
+                guestName: "Test Guest",
+                guestEmail: "guest@example.com",
+                guestPhone: "+919999999999",
+            },
+        },
+        res
+    );
+    assert.strictEqual(res.statusCode, 502);
+    assert.match(res.body.error, /authentication failed \(401\)/i);
+
     // Case 7a: Availability conflict during create-order returns 409 and never calls Razorpay API
     let rzpOrderCreatedCalled = false;
     razorpayClient.setRazorpayClientForTest({
